@@ -16,10 +16,12 @@ export const register = async (
       return;
     }
 
-    const { name, email, password } = req.body as {
+    const { name, email, password, role, companyName } = req.body as {
       name: string;
       email: string;
       password: string;
+      role?: 'user' | 'recruiter';
+      companyName?: string;
     };
 
     const existing = await User.findOne({ email });
@@ -28,7 +30,13 @@ export const register = async (
       return;
     }
 
-    const user = await User.create({ name, email, password });
+    const user = await User.create({
+      name,
+      email,
+      password,
+      role: role === 'recruiter' ? 'recruiter' : 'user',
+      companyName: companyName?.trim() || '',
+    });
 
     generateToken(res, user._id);
 
@@ -39,6 +47,8 @@ export const register = async (
         _id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
+        companyName: user.companyName,
         createdAt: user.createdAt,
       },
     });
@@ -82,6 +92,8 @@ export const login = async (
         _id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
+        companyName: user.companyName,
         createdAt: user.createdAt,
       },
     });
@@ -117,6 +129,8 @@ export const getMe = async (
         _id: req.user._id,
         name: req.user.name,
         email: req.user.email,
+        role: req.user.role,
+        companyName: req.user.companyName,
         createdAt: req.user.createdAt,
       },
     });

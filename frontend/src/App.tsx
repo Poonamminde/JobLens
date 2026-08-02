@@ -18,13 +18,17 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Protected routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
+          {/* Job Seeker (User) only routes */}
+          <Route element={<ProtectedRoute allowedRoles={['user']} />}>
             <Route path="/tracker" element={<JobTrackerPage />} />
             <Route path="/tracker/:id" element={<JobDetailPage />} />
-            <Route path="/ats" element={<AtsScorePage />} />
             <Route path="/resume-builder" element={<ResumeBuilderPage />} />
+          </Route>
+
+          {/* Shared authenticated routes (role-aware) */}
+          <Route element={<ProtectedRoute allowedRoles={['user', 'recruiter']} />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/ats" element={<AtsScorePage />} />
           </Route>
 
           {/* Default redirect */}

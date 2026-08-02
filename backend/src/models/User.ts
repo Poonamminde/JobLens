@@ -1,10 +1,14 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+export type UserRole = 'user' | 'recruiter';
+
 export interface IUser extends Document {
   name: string;
   email: string;
   password?: string;
+  role: UserRole;
+  companyName?: string;
   googleId?: string;
   createdAt: Date;
   matchPassword(enteredPassword: string): Promise<boolean>;
@@ -25,6 +29,16 @@ const userSchema = new Schema<IUser>(
       lowercase: true,
       trim: true,
       match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email'],
+    },
+    role: {
+      type: String,
+      enum: ['user', 'recruiter'],
+      default: 'user',
+    },
+    companyName: {
+      type: String,
+      trim: true,
+      default: '',
     },
     password: {
       type: String,

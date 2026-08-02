@@ -10,10 +10,139 @@ export default function DashboardPage() {
     navigate('/login');
   };
 
+  const isRecruiter = user?.role === 'recruiter';
+
   const initials = user?.name
     ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
 
+  // ─── Recruiter Dashboard: Empty as requested ──────────────────────────────
+  if (isRecruiter) {
+    return (
+      <div
+        className="min-h-screen relative overflow-x-hidden text-slate-100"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 40% at 50% -20%, rgba(168,85,247,0.14) 0%, transparent 60%), #030712',
+        }}
+      >
+        {/* Background Orbs */}
+        <div
+          className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-25"
+          style={{
+            background: 'radial-gradient(circle, rgba(168,85,247,0.25), transparent 70%)',
+            top: '-120px',
+            left: '-100px',
+          }}
+        />
+        <div
+          className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
+          style={{
+            background: 'radial-gradient(circle, rgba(99,102,241,0.2), transparent 70%)',
+            bottom: '-100px',
+            right: '-80px',
+          }}
+        />
+
+        {/* Recruiter Navbar */}
+        <nav
+          className="sticky top-0 z-50 flex items-center justify-between px-6 py-4"
+          style={{
+            background: 'rgba(3,7,18,0.8)',
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-7 h-7 shrink-0 logo-glow">
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="18" stroke="url(#rg)" strokeWidth="2.5" />
+                <path d="M13 20 L18 25 L27 15" stroke="url(#rg)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <defs>
+                  <linearGradient id="rg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#a855f7" />
+                    <stop offset="1" stopColor="#6366f1" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[1.15rem] font-bold tracking-tight brand-gradient-text">JobLens</span>
+              <span
+                className="text-[0.65rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(168,85,247,0.25), rgba(99,102,241,0.25))',
+                  border: '1px solid rgba(168,85,247,0.4)',
+                  color: '#c084fc',
+                }}
+              >
+                Recruiter {user?.companyName ? `• ${user.companyName}` : ''}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div
+              className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white tracking-wider shrink-0"
+              style={{ background: 'linear-gradient(135deg, #a855f7, #6366f1)' }}
+            >
+              {initials}
+            </div>
+
+            <button
+              id="logout-btn"
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-[0.85rem] text-slate-400 cursor-pointer transition-all duration-200 hover:text-slate-100 hover:border-red-400"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
+              </svg>
+              Sign Out
+            </button>
+          </div>
+        </nav>
+
+        {/* Empty Recruiter Main */}
+        <main className="max-w-[700px] mx-auto px-6 py-20 relative z-10 text-center">
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-100 mb-2">
+              Welcome back,{' '}
+              <span className="gradient-text">{user?.name ?? 'Recruiter'}</span> 👋
+            </h1>
+            <p className="text-sm text-slate-400">
+              Recruiter Command Center {user?.companyName ? `• ${user.companyName}` : ''}
+            </p>
+          </div>
+
+          <div
+            className="rounded-3xl p-12 text-center border border-white/[0.08]"
+            style={{
+              background: 'rgba(13,17,23,0.75)',
+              backdropFilter: 'blur(16px)',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
+            }}
+          >
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-purple-500/10 text-purple-400 border border-purple-500/20">
+              <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <h2 className="text-lg font-bold text-slate-200 mb-1">Recruiter Dashboard</h2>
+            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              Your recruiter account is active. Features will be added here soon.
+            </p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // ─── Candidate (Job Seeker) Dashboard ─────────────────────────────────────
   const features = [
     {
       icon: (
@@ -62,10 +191,10 @@ export default function DashboardPage() {
   ];
 
   const stats = [
-    { value: '0',  label: 'Applications' },
-    { value: '—',  label: 'ATS Score' },
-    { value: '0',  label: 'Interviews' },
-    { value: '0',  label: 'Resumes' },
+    { value: '0', label: 'Applications' },
+    { value: '—', label: 'ATS Score' },
+    { value: '0', label: 'Interviews' },
+    { value: '0', label: 'Resumes' },
   ];
 
   return (
@@ -77,10 +206,22 @@ export default function DashboardPage() {
       }}
     >
       {/* Orbs */}
-      <div className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-30"
-        style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.25), transparent 70%)', top: '-120px', left: '-100px' }} />
-      <div className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
-        style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.2), transparent 70%)', bottom: '-100px', right: '-80px' }} />
+      <div
+        className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-30"
+        style={{
+          background: 'radial-gradient(circle, rgba(99,102,241,0.25), transparent 70%)',
+          top: '-120px',
+          left: '-100px',
+        }}
+      />
+      <div
+        className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
+        style={{
+          background: 'radial-gradient(circle, rgba(167,139,250,0.2), transparent 70%)',
+          bottom: '-100px',
+          right: '-80px',
+        }}
+      />
 
       {/* Navbar */}
       <nav
@@ -99,12 +240,25 @@ export default function DashboardPage() {
               <path d="M13 20 L18 25 L27 15" stroke="url(#g3)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               <defs>
                 <linearGradient id="g3" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#818cf8" /><stop offset="1" stopColor="#a78bfa" />
+                  <stop stopColor="#818cf8" />
+                  <stop offset="1" stopColor="#a78bfa" />
                 </linearGradient>
               </defs>
             </svg>
           </div>
-          <span className="text-[1.15rem] font-bold tracking-tight brand-gradient-text">JobLens</span>
+          <div className="flex items-center gap-2">
+            <span className="text-[1.15rem] font-bold tracking-tight brand-gradient-text">JobLens</span>
+            <span
+              className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+              style={{
+                background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(167,139,250,0.2))',
+                border: '1px solid rgba(99,102,241,0.3)',
+                color: '#818cf8',
+              }}
+            >
+              Job Seeker
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -136,14 +290,12 @@ export default function DashboardPage() {
         </div>
       </nav>
 
-      {/* Main */}
+      {/* Candidate Main */}
       <main className="max-w-[1100px] mx-auto px-6 py-12 relative z-10">
-        {/* Hero */}
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-[2.75rem] font-extrabold tracking-tight text-slate-100 mb-3">
             Welcome back,{' '}
-            <span className="gradient-text">{user?.name ?? 'there'}</span>{' '}
-            👋
+            <span className="gradient-text">{user?.name ?? 'there'}</span> 👋
           </h1>
           <p className="text-base text-slate-400 max-w-md mx-auto leading-relaxed">
             Your AI-powered job search command center. Everything you need to land your dream job.
@@ -185,7 +337,6 @@ export default function DashboardPage() {
           {features.map(({ icon, title, description, href, live }) => {
             const cardContent = (
               <>
-                {/* Icon box */}
                 <div
                   className="w-11 h-11 shrink-0 rounded-lg flex items-center justify-center text-indigo-400"
                   style={{
@@ -195,18 +346,24 @@ export default function DashboardPage() {
                 >
                   {icon}
                 </div>
-                {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <h3 className="text-[0.95rem] font-semibold text-slate-100">{title}</h3>
                     {live ? (
-                      <span className="text-[0.68rem] font-semibold px-2 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap text-green-400"
-                        style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.25)' }}>
+                      <span
+                        className="text-[0.68rem] font-semibold px-2 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap text-green-400"
+                        style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.25)' }}
+                      >
                         ● Live
                       </span>
                     ) : (
-                      <span className="text-[0.68rem] font-semibold px-2 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap text-indigo-400"
-                        style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(167,139,250,0.2))', border: '1px solid rgba(99,102,241,0.25)' }}>
+                      <span
+                        className="text-[0.68rem] font-semibold px-2 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap text-indigo-400"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(167,139,250,0.2))',
+                          border: '1px solid rgba(99,102,241,0.25)',
+                        }}
+                      >
                         Coming Soon
                       </span>
                     )}
@@ -223,8 +380,14 @@ export default function DashboardPage() {
               </>
             );
 
-            const sharedCls = `flex gap-4 items-start rounded-2xl p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_8px_40px_rgba(0,0,0,0.35)] group ${live ? 'cursor-pointer' : 'cursor-default'}`;
-            const sharedStyle = { background: 'rgba(13,17,23,0.75)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' };
+            const sharedCls = `flex gap-4 items-start rounded-2xl p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_8px_40px_rgba(0,0,0,0.35)] group ${
+              live ? 'cursor-pointer' : 'cursor-default'
+            }`;
+            const sharedStyle = {
+              background: 'rgba(13,17,23,0.75)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              backdropFilter: 'blur(12px)',
+            };
 
             return href ? (
               <Link

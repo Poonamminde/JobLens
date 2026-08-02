@@ -54,3 +54,22 @@ export const protect = async (
     res.status(401).json({ success: false, message: 'Not authorized, token failed' });
   }
 };
+
+export const authorize = (...roles: Array<'user' | 'recruiter'>) => {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({ success: false, message: 'Not authorized, user not found' });
+      return;
+    }
+
+    if (!roles.includes(req.user.role)) {
+      res.status(403).json({
+        success: false,
+        message: `Forbidden: Access denied for role '${req.user.role}'. Required: ${roles.join(' or ')}`,
+      });
+      return;
+    }
+
+    next();
+  };
+};

@@ -9,10 +9,14 @@ import axios from 'axios';
 import axiosInstance from '../api/axiosInstance';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+export type UserRole = 'user' | 'recruiter';
+
 export interface User {
   _id: string;
   name: string;
   email: string;
+  role: UserRole;
+  companyName?: string;
   createdAt: string;
 }
 
@@ -20,8 +24,15 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isRecruiter: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (
+    name: string,
+    email: string,
+    password: string,
+    role?: UserRole,
+    companyName?: string
+  ) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -58,11 +69,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   };
 
-  const register = async (name: string, email: string, password: string): Promise<void> => {
+  const register = async (
+    name: string,
+    email: string,
+    password: string,
+    role: UserRole = 'user',
+    companyName?: string
+  ): Promise<void> => {
     const { data } = await axiosInstance.post<{ success: boolean; user: User }>('/auth/register', {
       name,
       email,
       password,
+      role,
+      companyName,
     });
     setUser(data.user);
   };
@@ -86,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isAuthenticated: !!user,
         isLoading,
+        isRecruiter: user?.role === 'recruiter',
         login: async (email, password) => {
           try {
             await login(email, password);
@@ -93,9 +113,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw new Error(extractMessage(err));
           }
         },
-        register: async (name, email, password) => {
+        register: async (name, email, password, role, companyName) => {
           try {
-            await register(name, email, password);
+            await register(name, email, password, role, companyName);
           } catch (err) {
             throw new Error(extractMessage(err));
           }

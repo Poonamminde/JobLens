@@ -33,6 +33,13 @@ const registerValidation = [
   body('password')
     .notEmpty().withMessage('Password is required')
     .isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+  body('role')
+    .optional()
+    .isIn(['user', 'recruiter']).withMessage('Role must be either user or recruiter'),
+  body('companyName')
+    .optional()
+    .trim()
+    .isLength({ max: 100 }).withMessage('Company name cannot exceed 100 characters'),
 ];
 
 const loginValidation = [
