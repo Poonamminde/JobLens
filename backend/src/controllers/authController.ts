@@ -138,3 +138,102 @@ export const getMe = async (
     next(err);
   }
 };
+
+export const updateAccount = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      next(new AppError('Not authorized', 401));
+      return;
+    }
+
+    const { name, companyName } = req.body as {
+      name?: string;
+      companyName?: string;
+    };
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      next(new AppError('User not found', 404));
+      return;
+    }
+
+    if (name !== undefined) user.name = name.trim();
+    if (companyName !== undefined) user.companyName = companyName.trim();
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Account details updated successfully',
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        companyName: user.companyName,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const changePassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      next(new AppError('Not authorized', 401));
+      return;
+    }
+
+    const { currentPassword, newPassword } = req.body as {
+      currentPassword?: string;
+      newPassword?: string;
+    };
+
+    if (!currentPassword) {
+      next(new AppError('Current password is required', 400));
+      return;
+    }
+
+    if (!newPassword || newPassword.length < 6) {
+      next(new AppError('New password must be at least 6 characters', 400));
+      return;
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) {
+      next(new AppError('User not found', 404));
+      return;
+    }
+
+    if (user.googleId && !user.password) {
+      next(new AppError('Google accounts cannot change password directly', 400));
+      return;
+    }
+
+    const isMatch = await user.matchPassword(currentPassword);
+    if (!isMatch) {
+      next(new AppError('Current password is incorrect', 400));
+      return;
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Password changed successfully',
+    });
+  } catch (err) {
+    next(err);
+  }
+};

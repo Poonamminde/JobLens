@@ -82,24 +82,33 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div
-              className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white tracking-wider shrink-0"
-              style={{ background: 'linear-gradient(135deg, #a855f7, #6366f1)' }}
+          <div className="flex items-center gap-3">
+            <Link
+              to="/profile"
+              id="recruiter-profile-btn"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-purple-500/30 transition-all cursor-pointer group"
             >
-              {initials}
-            </div>
+              <div
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[0.7rem] font-bold text-white tracking-wider shrink-0"
+                style={{ background: 'linear-gradient(135deg, #a855f7, #6366f1)' }}
+              >
+                {initials}
+              </div>
+              <span className="text-xs font-semibold text-slate-300 group-hover:text-white transition-colors">
+                Profile
+              </span>
+            </Link>
 
             <button
               id="logout-btn"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-[0.85rem] text-slate-400 cursor-pointer transition-all duration-200 hover:text-slate-100 hover:border-red-400"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-slate-400 cursor-pointer transition-all duration-200 hover:text-slate-100 hover:border-red-400"
               style={{
                 background: 'rgba(255,255,255,0.04)',
                 border: '1px solid rgba(255,255,255,0.08)',
               }}
             >
-              <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
               </svg>
               Sign Out
@@ -261,20 +270,28 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          {/* Avatar */}
-          <div
-            className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white tracking-wider shrink-0"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #a78bfa)' }}
+        <div className="flex items-center gap-3">
+          <Link
+            to="/profile"
+            id="candidate-profile-btn"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-indigo-500/30 transition-all cursor-pointer group"
           >
-            {initials}
-          </div>
+            <div
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[0.7rem] font-bold text-white tracking-wider shrink-0"
+              style={{ background: 'linear-gradient(135deg, #6366f1, #a78bfa)' }}
+            >
+              {initials}
+            </div>
+            <span className="text-xs font-semibold text-slate-300 group-hover:text-white transition-colors">
+              Profile
+            </span>
+          </Link>
 
           {/* Logout */}
           <button
             id="logout-btn"
             onClick={handleLogout}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-[0.85rem] text-slate-400 cursor-pointer transition-all duration-200 hover:text-slate-100"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs text-slate-400 cursor-pointer transition-all duration-200 hover:text-slate-100"
             style={{
               background: 'rgba(255,255,255,0.04)',
               border: '1px solid rgba(255,255,255,0.08)',
@@ -282,7 +299,7 @@ export default function DashboardPage() {
             onMouseOver={(e) => (e.currentTarget.style.borderColor = 'rgba(248,113,113,0.4)')}
             onMouseOut={(e) => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)')}
           >
-            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
             </svg>
             Sign Out

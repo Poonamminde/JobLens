@@ -8,6 +8,7 @@ import JobTrackerPage from './pages/JobTrackerPage';
 import JobDetailPage from './pages/JobDetailPage';
 import AtsScorePage from './pages/AtsScorePage';
 import ResumeBuilderPage from './pages/ResumeBuilderPage';
+import ProfilePage from './pages/ProfilePage';
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
           {/* Shared authenticated routes (role-aware) */}
           <Route element={<ProtectedRoute allowedRoles={['user', 'recruiter']} />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/ats" element={<AtsScorePage />} />
           </Route>
 

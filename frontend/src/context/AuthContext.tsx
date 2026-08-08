@@ -33,6 +33,8 @@ interface AuthContextType {
     role?: UserRole,
     companyName?: string
   ) => Promise<void>;
+  updateAccount: (data: { name?: string; companyName?: string }) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -86,6 +88,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   };
 
+  const updateAccount = async (accountData: { name?: string; companyName?: string }): Promise<void> => {
+    const { data } = await axiosInstance.put<{ success: boolean; user: User }>('/auth/account', accountData);
+    setUser(data.user);
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string): Promise<void> => {
+    await axiosInstance.put('/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
+  };
+
   const logout = async (): Promise<void> => {
     await axiosInstance.post('/auth/logout');
     setUser(null);
@@ -116,6 +130,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register: async (name, email, password, role, companyName) => {
           try {
             await register(name, email, password, role, companyName);
+          } catch (err) {
+            throw new Error(extractMessage(err));
+          }
+        },
+        updateAccount: async (accountData) => {
+          try {
+            await updateAccount(accountData);
+          } catch (err) {
+            throw new Error(extractMessage(err));
+          }
+        },
+        changePassword: async (currentPassword, newPassword) => {
+          try {
+            await changePassword(currentPassword, newPassword);
           } catch (err) {
             throw new Error(extractMessage(err));
           }

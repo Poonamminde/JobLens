@@ -7,6 +7,7 @@ import authRoutes from './routes/authRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
 import atsRoutes from './routes/atsRoutes.js';
 import resumeRoutes from './routes/resumeRoutes.js';
+import userProfileRoutes from './routes/userProfileRoutes.js';
 import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
@@ -29,6 +30,7 @@ app.use(cookieParser());
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
+app.use('/api/user-profile', userProfileRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/ats', atsRoutes);
 app.use('/api/resumes', resumeRoutes);

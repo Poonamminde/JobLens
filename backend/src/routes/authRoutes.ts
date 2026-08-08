@@ -1,7 +1,14 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import rateLimit from 'express-rate-limit';
-import { register, login, logout, getMe } from '../controllers/authController.js';
+import {
+  register,
+  login,
+  logout,
+  getMe,
+  updateAccount,
+  changePassword,
+} from '../controllers/authController.js';
 import {
   completeGoogleOAuth,
   startGoogleOAuth,
@@ -57,6 +64,9 @@ router.post('/register', authLimiter, registerValidation, register);
 router.post('/login', authLimiter, loginValidation, login);
 router.post('/logout', logout);
 router.get('/me', protect, getMe);
+router.put('/account', protect, updateAccount);
+router.put('/profile', protect, updateAccount);
+router.put('/change-password', protect, changePassword);
 router.get('/oauth/google', startGoogleOAuth);
 router.get('/oauth/google/callback', completeGoogleOAuth);
 
