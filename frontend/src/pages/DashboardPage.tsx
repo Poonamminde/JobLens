@@ -10,11 +10,330 @@ export default function DashboardPage() {
     navigate('/login');
   };
 
+  const isCompanyAdmin = user?.role === 'company_admin';
   const isRecruiter = user?.role === 'recruiter';
 
   const initials = user?.name
     ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
+
+  // ─── Company Admin Dashboard ────────────────────────────────────────────────
+  if (isCompanyAdmin) {
+    return (
+      <div
+        className="min-h-screen relative overflow-x-hidden text-slate-100"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 40% at 50% -20%, rgba(16,185,129,0.14) 0%, transparent 60%), #030712',
+        }}
+      >
+        {/* Background Orbs */}
+        <div
+          className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-25"
+          style={{
+            background: 'radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%)',
+            top: '-120px',
+            left: '-100px',
+          }}
+        />
+        <div
+          className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
+          style={{
+            background: 'radial-gradient(circle, rgba(20,184,166,0.2), transparent 70%)',
+            bottom: '-100px',
+            right: '-80px',
+          }}
+        />
+
+        {/* Company Admin Navbar */}
+        <nav
+          className="sticky top-0 z-50 flex items-center justify-between px-6 py-4"
+          style={{
+            background: 'rgba(3,7,18,0.8)',
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 shrink-0">
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="18" stroke="url(#cag)" strokeWidth="2.5" />
+                <path d="M13 20 L18 25 L27 15" stroke="url(#cag)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <defs>
+                  <linearGradient id="cag" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#10b981" />
+                    <stop offset="1" stopColor="#14b8a6" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[1.15rem] font-bold tracking-tight brand-gradient-text">JobLens</span>
+              <span
+                className="text-[0.65rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(20,184,166,0.25))',
+                  border: '1px solid rgba(16,185,129,0.4)',
+                  color: '#34d399',
+                }}
+              >
+                Company Admin {user?.companyName ? `• ${user.companyName}` : ''}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/company-profile"
+              id="company-admin-nav-btn"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 transition-all cursor-pointer group"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+              </svg>
+              <span className="text-xs font-semibold">Company Profile</span>
+            </Link>
+
+            <Link
+              to="/profile"
+              id="admin-account-profile-btn"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-emerald-500/30 transition-all cursor-pointer group"
+            >
+              <div
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[0.7rem] font-bold text-white tracking-wider shrink-0"
+                style={{ background: 'linear-gradient(135deg, #10b981, #14b8a6)' }}
+              >
+                {initials}
+              </div>
+              <span className="text-xs font-semibold text-slate-300 group-hover:text-white transition-colors">
+                Account
+              </span>
+            </Link>
+
+            <button
+              id="logout-btn"
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-slate-400 cursor-pointer transition-all duration-200 hover:text-slate-100 hover:border-red-400"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
+              </svg>
+              Sign Out
+            </button>
+          </div>
+        </nav>
+
+        
+      </div>
+    );
+  }
+
+  // ─── Company Admin Dashboard ────────────────────────────────────────────────
+  if (isCompanyAdmin) {
+    return (
+      <div
+        className="min-h-screen relative overflow-x-hidden text-slate-100"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 40% at 50% -20%, rgba(16,185,129,0.14) 0%, transparent 60%), #030712',
+        }}
+      >
+        {/* Background Orbs */}
+        <div
+          className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-25"
+          style={{
+            background: 'radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%)',
+            top: '-120px',
+            left: '-100px',
+          }}
+        />
+        <div
+          className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
+          style={{
+            background: 'radial-gradient(circle, rgba(20,184,166,0.2), transparent 70%)',
+            bottom: '-100px',
+            right: '-80px',
+          }}
+        />
+
+        {/* Company Admin Navbar */}
+        <nav
+          className="sticky top-0 z-50 flex items-center justify-between px-6 py-4"
+          style={{
+            background: 'rgba(3,7,18,0.8)',
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 shrink-0">
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="18" stroke="url(#cag)" strokeWidth="2.5" />
+                <path d="M13 20 L18 25 L27 15" stroke="url(#cag)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <defs>
+                  <linearGradient id="cag" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#10b981" />
+                    <stop offset="1" stopColor="#14b8a6" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[1.15rem] font-bold tracking-tight brand-gradient-text">JobLens</span>
+              <span
+                className="text-[0.65rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(20,184,166,0.25))',
+                  border: '1px solid rgba(16,185,129,0.4)',
+                  color: '#34d399',
+                }}
+              >
+                Company Admin {user?.companyName ? `• ${user.companyName}` : ''}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/company-profile"
+              id="company-admin-nav-btn"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 transition-all cursor-pointer group"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+              </svg>
+              <span className="text-xs font-semibold">Company Profile</span>
+            </Link>
+
+            <Link
+              to="/profile"
+              id="admin-account-profile-btn"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-emerald-500/30 transition-all cursor-pointer group"
+            >
+              <div
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[0.7rem] font-bold text-white tracking-wider shrink-0"
+                style={{ background: 'linear-gradient(135deg, #10b981, #14b8a6)' }}
+              >
+                {initials}
+              </div>
+              <span className="text-xs font-semibold text-slate-300 group-hover:text-white transition-colors">
+                Account
+              </span>
+            </Link>
+
+            <button
+              id="logout-btn"
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs text-slate-400 cursor-pointer transition-all duration-200 hover:text-slate-100 hover:border-red-400"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
+              </svg>
+              Sign Out
+            </button>
+          </div>
+        </nav>
+
+        {/* Company Admin Main */}
+        <main className="max-w-[900px] mx-auto px-6 py-16 relative z-10">
+          <div className="mb-10 text-center">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-100 mb-2">
+              Welcome back,{' '}
+              <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
+                {user?.name ?? 'Company Admin'}
+              </span> 👋
+            </h1>
+            <p className="text-sm text-slate-400">
+              Company Administration Center {user?.companyName ? `• ${user.companyName}` : ''}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Primary Action Card: Manage Company Profile */}
+            <div
+              className="rounded-3xl p-8 border border-emerald-500/30 flex flex-col justify-between group transition-all hover:border-emerald-500/50 hover:shadow-[0_10px_30px_rgba(16,185,129,0.1)]"
+              style={{
+                background: 'linear-gradient(145deg, rgba(16,185,129,0.08), rgba(13,17,23,0.85))',
+                backdropFilter: 'blur(16px)',
+              }}
+            >
+              <div>
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mb-5">
+                  <svg className="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex items-center gap-2 mb-2">
+                  <h2 className="text-lg font-bold text-white">Company Profile</h2>
+                  <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                    Active
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed mb-6">
+                  Create and manage your company brand, mission, locations, perks, logo, banner, and social media presence for job seekers.
+                </p>
+              </div>
+
+              <Link
+                to="/company-profile"
+                className="w-full py-3 rounded-xl font-bold text-xs text-center text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
+              >
+                <span>Manage Company Profile</span>
+                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </Link>
+            </div>
+
+            {/* Secondary Action Card: Recruiters & Team */}
+            <div
+              className="rounded-3xl p-8 border border-white/[0.08] flex flex-col justify-between"
+              style={{
+                background: 'rgba(13,17,23,0.75)',
+                backdropFilter: 'blur(16px)',
+              }}
+            >
+              <div>
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-white/[0.04] text-slate-400 border border-white/[0.08] mb-5">
+                  <svg className="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+                  </svg>
+                </div>
+                <div className="flex items-center gap-2 mb-2">
+                  <h2 className="text-lg font-bold text-slate-200">Recruiter Team & Jobs</h2>
+                  <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.08] text-slate-400">
+                    Coming Soon
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed mb-6">
+                  Invite recruiters to your organization, assign job postings, and review candidates across your hiring pipelines.
+                </p>
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  to="/profile"
+                  className="w-full py-3 rounded-xl font-semibold text-xs text-center text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all flex items-center justify-center gap-2"
+                >
+                  <span>Admin Account Settings</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   // ─── Recruiter Dashboard: Empty as requested ──────────────────────────────
   if (isRecruiter) {

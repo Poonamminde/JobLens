@@ -118,12 +118,14 @@ export default function ProfilePage() {
   const { user, updateAccount, changePassword, logout } = useAuth();
   const navigate = useNavigate();
 
+  const isCompanyAdmin = user?.role === 'company_admin';
   const isRecruiter = user?.role === 'recruiter';
+  const isOrgUser = isRecruiter || isCompanyAdmin;
 
   // Navigation tab
   const [activeTab, setActiveTab] = useState<'details' | 'security'>('details');
 
-  // Recruiter fields
+  // Recruiter & Admin fields
   const [recruiterName, setRecruiterName] = useState(user?.name || '');
   const [companyName, setCompanyName] = useState(user?.companyName || '');
 
@@ -156,7 +158,7 @@ export default function ProfilePage() {
 
   // Load candidate profile from separate UserProfile table on mount
   useEffect(() => {
-    if (!isRecruiter) {
+    if (!isOrgUser) {
       setLoadingProfile(true);
       fetchUserProfile()
         .then((p: UserProfile) => {
@@ -388,14 +390,20 @@ export default function ProfilePage() {
           <span
             className="text-[0.68rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
             style={{
-              background: isRecruiter
+              background: isCompanyAdmin
+                ? 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(20,184,166,0.25))'
+                : isRecruiter
                 ? 'linear-gradient(135deg, rgba(168,85,247,0.25), rgba(99,102,241,0.25))'
                 : 'linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.2))',
-              border: isRecruiter ? '1px solid rgba(168,85,247,0.4)' : '1px solid rgba(129,140,248,0.3)',
-              color: isRecruiter ? '#c084fc' : '#38bdf8',
+              border: isCompanyAdmin
+                ? '1px solid rgba(16,185,129,0.4)'
+                : isRecruiter
+                ? '1px solid rgba(168,85,247,0.4)'
+                : '1px solid rgba(129,140,248,0.3)',
+              color: isCompanyAdmin ? '#34d399' : isRecruiter ? '#c084fc' : '#38bdf8',
             }}
           >
-            {isRecruiter ? 'Recruiter Account' : 'Candidate Profile'}
+            {isCompanyAdmin ? 'Company Admin' : isRecruiter ? 'Recruiter Account' : 'Candidate Profile'}
           </span>
         </div>
 
@@ -438,10 +446,14 @@ export default function ProfilePage() {
             <div
               className="w-20 h-20 rounded-2xl flex items-center justify-center font-bold text-2xl shadow-xl shrink-0"
               style={{
-                background: isRecruiter
+                background: isCompanyAdmin
+                  ? 'linear-gradient(135deg, #10b981, #14b8a6)'
+                  : isRecruiter
                   ? 'linear-gradient(135deg, #a855f7, #6366f1)'
                   : 'linear-gradient(135deg, #6366f1, #38bdf8)',
-                boxShadow: isRecruiter
+                boxShadow: isCompanyAdmin
+                  ? '0 8px 24px rgba(16,185,129,0.3)'
+                  : isRecruiter
                   ? '0 8px 24px rgba(168,85,247,0.3)'
                   : '0 8px 24px rgba(99,102,241,0.3)',
               }}
@@ -557,8 +569,8 @@ export default function ProfilePage() {
         {/* Tab 1: Profile / Account Details */}
         {activeTab === 'details' && (
           <div>
-            {isRecruiter ? (
-              /* ─── RECRUITER FORM: Clean, lean account information ─── */
+            {isOrgUser ? (
+              /* ─── RECRUITER & COMPANY ADMIN FORM: Clean account information ─── */
               <div
                 className="rounded-3xl p-6 sm:p-8"
                 style={{
@@ -567,10 +579,41 @@ export default function ProfilePage() {
                   backdropFilter: 'blur(20px)',
                 }}
               >
+                {/* Dedicated Company Profile shortcut for Company Admin */}
+                {isCompanyAdmin && (
+                  <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                        <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="text-xs font-bold text-emerald-300">
+                          Official Company Profile
+                        </h3>
+                        <p className="text-[0.72rem] text-slate-400 mt-0.5">
+                          Manage your company brand, bio, logo, perks, locations, and social links.
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/company-profile"
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md shadow-emerald-600/20 text-center shrink-0"
+                    >
+                      Manage Company Profile →
+                    </Link>
+                  </div>
+                )}
+
                 <div className="mb-6">
-                  <h2 className="text-lg font-bold text-white mb-1">Recruiter Profile & Company</h2>
+                  <h2 className="text-lg font-bold text-white mb-1">
+                    {isCompanyAdmin ? 'Company Admin Account' : 'Recruiter Profile & Company'}
+                  </h2>
                   <p className="text-xs text-slate-400">
-                    Manage your recruiter identity and company details. Candidate job-seeker profile tables are not applied to recruiter accounts.
+                    {isCompanyAdmin
+                      ? 'Manage your administrator identity and company name.'
+                      : 'Manage your recruiter identity and company details. Candidate job-seeker profile tables are not applied to recruiter accounts.'}
                   </p>
                 </div>
 
@@ -586,7 +629,7 @@ export default function ProfilePage() {
                         onChange={(e) => setRecruiterName(e.target.value)}
                         required
                         id="recruiter-name-input"
-                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 focus:border-purple-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500"
                         placeholder="e.g. Sarah Jenkins"
                       />
                     </div>
@@ -600,7 +643,7 @@ export default function ProfilePage() {
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
                         id="recruiter-company-input"
-                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 focus:border-purple-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500"
                         placeholder="e.g. Acme Technologies Inc."
                       />
                     </div>
@@ -623,9 +666,17 @@ export default function ProfilePage() {
                       type="submit"
                       disabled={savingProfile}
                       id="save-recruiter-btn"
-                      className="px-6 py-2.5 rounded-xl font-semibold text-xs text-white bg-purple-600 hover:bg-purple-500 transition-all shadow-lg shadow-purple-600/20 disabled:opacity-50 cursor-pointer"
+                      className={`px-6 py-2.5 rounded-xl font-semibold text-xs text-white transition-all shadow-lg disabled:opacity-50 cursor-pointer ${
+                        isCompanyAdmin
+                          ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20'
+                          : 'bg-purple-600 hover:bg-purple-500 shadow-purple-600/20'
+                      }`}
                     >
-                      {savingProfile ? 'Saving Changes...' : 'Save Recruiter Settings'}
+                      {savingProfile
+                        ? 'Saving Changes...'
+                        : isCompanyAdmin
+                        ? 'Save Admin Account'
+                        : 'Save Recruiter Settings'}
                     </button>
                   </div>
                 </form>

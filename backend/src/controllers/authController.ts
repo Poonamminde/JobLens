@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { validationResult } from 'express-validator';
-import User from '../models/User.js';
+import User, { type UserRole } from '../models/User.js';
 import generateToken from '../utils/generateToken.js';
 import { AppError } from '../middleware/errorHandler.js';
 
@@ -20,7 +20,7 @@ export const register = async (
       name: string;
       email: string;
       password: string;
-      role?: 'user' | 'recruiter';
+      role?: UserRole;
       companyName?: string;
     };
 
@@ -30,11 +30,14 @@ export const register = async (
       return;
     }
 
+    const assignedRole: UserRole =
+      role === 'recruiter' || role === 'company_admin' ? role : 'user';
+
     const user = await User.create({
       name,
       email,
       password,
-      role: role === 'recruiter' ? 'recruiter' : 'user',
+      role: assignedRole,
       companyName: companyName?.trim() || '',
     });
 

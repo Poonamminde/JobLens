@@ -1,7 +1,7 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-export type UserRole = 'user' | 'recruiter';
+export type UserRole = 'user' | 'recruiter' | 'company_admin';
 
 export interface IUser extends Document {
   name: string;
@@ -32,7 +32,7 @@ const userSchema = new Schema<IUser>(
     },
     role: {
       type: String,
-      enum: ['user', 'recruiter'],
+      enum: ['user', 'recruiter', 'company_admin'],
       default: 'user',
     },
     companyName: {

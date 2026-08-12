@@ -9,6 +9,7 @@ import JobDetailPage from './pages/JobDetailPage';
 import AtsScorePage from './pages/AtsScorePage';
 import ResumeBuilderPage from './pages/ResumeBuilderPage';
 import ProfilePage from './pages/ProfilePage';
+import CompanyProfilePage from './pages/CompanyProfilePage';
 
 function App() {
   return (
@@ -27,10 +28,15 @@ function App() {
           </Route>
 
           {/* Shared authenticated routes (role-aware) */}
-          <Route element={<ProtectedRoute allowedRoles={['user', 'recruiter']} />}>
+          <Route element={<ProtectedRoute allowedRoles={['user', 'recruiter', 'company_admin']} />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/ats" element={<AtsScorePage />} />
+          </Route>
+
+          {/* Company Admin routes */}
+          <Route element={<ProtectedRoute allowedRoles={['company_admin']} />}>
+            <Route path="/company-profile" element={<CompanyProfilePage />} />
           </Route>
 
           {/* Default redirect */}

@@ -9,7 +9,7 @@ import axios from 'axios';
 import axiosInstance from '../api/axiosInstance';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-export type UserRole = 'user' | 'recruiter';
+export type UserRole = 'user' | 'recruiter' | 'company_admin';
 
 export interface User {
   _id: string;
@@ -25,6 +25,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isRecruiter: boolean;
+  isCompanyAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (
     name: string,
@@ -120,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!user,
         isLoading,
         isRecruiter: user?.role === 'recruiter',
+        isCompanyAdmin: user?.role === 'company_admin',
         login: async (email, password) => {
           try {
             await login(email, password);

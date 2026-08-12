@@ -55,7 +55,9 @@ export const protect = async (
   }
 };
 
-export const authorize = (...roles: Array<'user' | 'recruiter'>) => {
+import type { UserRole } from '../models/User.js';
+
+export const authorize = (...roles: UserRole[]) => {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
       res.status(401).json({ success: false, message: 'Not authorized, user not found' });

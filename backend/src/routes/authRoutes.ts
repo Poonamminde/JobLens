@@ -42,7 +42,7 @@ const registerValidation = [
     .isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
   body('role')
     .optional()
-    .isIn(['user', 'recruiter']).withMessage('Role must be either user or recruiter'),
+    .isIn(['user', 'recruiter', 'company_admin']).withMessage('Role must be user, recruiter, or company_admin'),
   body('companyName')
     .optional()
     .trim()

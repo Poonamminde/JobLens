@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '../hooks/useAuth';
+import type { UserRole } from '../context/AuthContext';
 import OAuthButtons from '../components/OAuthButtons';
 
 const registerSchema = z
@@ -64,7 +65,7 @@ const inputError  = 'border-red-500/70 bg-white/[0.06] shadow-[0_0_0_3px_rgba(24
 export default function RegisterPage() {
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
-  const [selectedRole, setSelectedRole] = useState<'user' | 'recruiter'>('user');
+  const [selectedRole, setSelectedRole] = useState<UserRole>('user');
   const [companyName, setCompanyName] = useState('');
   const [serverError, setServerError] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -84,9 +85,9 @@ export default function RegisterPage() {
         data.email,
         data.password,
         selectedRole,
-        selectedRole === 'recruiter' ? companyName.trim() : undefined
+        selectedRole !== 'user' ? companyName.trim() : undefined
       );
-      navigate(selectedRole === 'recruiter' ? '/recruiter/dashboard' : '/dashboard');
+      navigate(selectedRole === 'company_admin' ? '/company-profile' : '/dashboard');
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Registration failed');
     }
@@ -202,18 +203,18 @@ export default function RegisterPage() {
             <label className="text-[0.82rem] font-medium text-slate-400 tracking-wide">
               I am joining as
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
               <button
                 type="button"
                 id="role-user-btn"
                 onClick={() => setSelectedRole('user')}
-                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer text-center ${
                   selectedRole === 'user'
                     ? 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-[0_2px_12px_rgba(99,102,241,0.35)]'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                 }`}
               >
-                <svg className="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                 </svg>
                 <span>Job Seeker</span>
@@ -223,25 +224,41 @@ export default function RegisterPage() {
                 type="button"
                 id="role-recruiter-btn"
                 onClick={() => setSelectedRole('recruiter')}
-                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer text-center ${
                   selectedRole === 'recruiter'
                     ? 'bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-[0_2px_12px_rgba(168,85,247,0.35)]'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                 }`}
               >
-                <svg className="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
                 </svg>
                 <span>Recruiter</span>
               </button>
+
+              <button
+                type="button"
+                id="role-company-admin-btn"
+                onClick={() => setSelectedRole('company_admin')}
+                className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer text-center ${
+                  selectedRole === 'company_admin'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-[0_2px_12px_rgba(16,185,129,0.35)]'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                }`}
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
+                </svg>
+                <span>Company Admin</span>
+              </button>
             </div>
           </div>
 
-          {/* Optional Company Name for Recruiters */}
-          {selectedRole === 'recruiter' && (
+          {/* Optional Company Name for Recruiters and Company Admins */}
+          {(selectedRole === 'recruiter' || selectedRole === 'company_admin') && (
             <div className="flex flex-col gap-1.5 animate-fadeIn">
               <label htmlFor="reg-company" className="text-[0.82rem] font-medium text-slate-400 tracking-wide">
-                Company / Organization Name
+                Company / Organization Name {selectedRole === 'company_admin' ? '*' : ''}
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none flex items-center">
@@ -254,7 +271,8 @@ export default function RegisterPage() {
                   type="text"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="e.g. Acme Corp, Google, Startup"
+                  placeholder="e.g. Acme Technologies Inc."
+                  required={selectedRole === 'company_admin'}
                   className={`${inputBase} ${inputNormal}`}
                 />
               </div>
