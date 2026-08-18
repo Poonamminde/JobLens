@@ -5,7 +5,7 @@ export interface ICompanySocialLink {
   url: string;
 }
 
-export interface ICompanyProfile extends Document {
+export interface ICompany extends Document {
   adminId: Types.ObjectId;
   companyName: string;
   tagline?: string;
@@ -34,7 +34,7 @@ const companySocialLinkSchema = new Schema<ICompanySocialLink>(
   { _id: false }
 );
 
-const companyProfileSchema = new Schema<ICompanyProfile>(
+const companySchema = new Schema<ICompany>(
   {
     adminId: {
       type: Schema.Types.ObjectId,
@@ -111,14 +111,10 @@ const companyProfileSchema = new Schema<ICompanyProfile>(
     locations: [{ type: String, trim: true }],
     benefits: [{ type: String, trim: true }],
   },
-  { timestamps: true, collection: 'company_profiles' }
+  { timestamps: true, collection: 'companies' }
 );
 
-const CompanyProfile = mongoose.model<ICompanyProfile>(
-  'CompanyProfile',
-  companyProfileSchema,
-  'company_profiles'
-);
+const Company = mongoose.model<ICompany>('Company', companySchema, 'companies');
 
-export default CompanyProfile;
+export default Company;
 

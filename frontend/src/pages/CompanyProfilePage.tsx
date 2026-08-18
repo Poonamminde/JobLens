@@ -7,6 +7,7 @@ import {
   type CompanyProfile,
   type CompanySocialLink,
 } from '../api/companyProfileApi';
+import RecruiterRequestsManager from '../components/RecruiterRequestsManager';
 
 const INDUSTRY_OPTIONS = [
   'Information Technology & Services',
@@ -54,6 +55,7 @@ export default function CompanyProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const [adminTab, setAdminTab] = useState<'profile' | 'recruiter_requests'>('profile');
 
   // Profile fields
   const [companyName, setCompanyName] = useState('');
@@ -82,7 +84,7 @@ export default function CompanyProfilePage() {
     fetchMyCompanyProfile()
       .then((profile: CompanyProfile) => {
         if (profile) {
-          setCompanyName(profile.companyName || user?.companyName || '');
+          setCompanyName(profile.companyName || user?.company?.companyName || '');
           setTagline(profile.tagline || '');
           setDescription(profile.description || '');
           setWebsite(profile.website || '');
@@ -319,21 +321,60 @@ export default function CompanyProfilePage() {
               </div>
             </div>
 
-            <button
-              onClick={handleSubmit}
-              disabled={saving || loading}
-              id="save-company-profile-top-btn"
-              className="px-6 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 transition-all shadow-lg shadow-emerald-500/25 disabled:opacity-50 cursor-pointer self-start sm:self-auto shrink-0"
-            >
-              {saving ? 'Saving Profile...' : 'Save Profile Changes'}
-            </button>
+            {adminTab === 'profile' && (
+              <button
+                onClick={handleSubmit}
+                disabled={saving || loading}
+                id="save-company-profile-top-btn"
+                className="px-6 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 transition-all shadow-lg shadow-emerald-500/25 disabled:opacity-50 cursor-pointer self-start sm:self-auto shrink-0"
+              >
+                {saving ? 'Saving Profile...' : 'Save Profile Changes'}
+              </button>
+            )}
           </div>
+        </div>
+      </div>
+
+      {/* ─── Top Tabs ───────────────────────────────────────────────────────── */}
+      <div className="border-b border-white/[0.08] bg-[#030712]/50">
+        <div className="max-w-5xl mx-auto px-6 flex gap-2 pt-3">
+          <button
+            type="button"
+            onClick={() => setAdminTab('profile')}
+            className={`px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border-b-2 ${
+              adminTab === 'profile'
+                ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10'
+                : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
+            }`}
+          >
+            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+            </svg>
+            <span>Company Profile Details</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAdminTab('recruiter_requests')}
+            className={`px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border-b-2 ${
+              adminTab === 'recruiter_requests'
+                ? 'border-purple-500 text-purple-300 bg-purple-500/10'
+                : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
+            }`}
+          >
+            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+            </svg>
+            <span>Recruiter Approval Requests</span>
+          </button>
         </div>
       </div>
 
       {/* ─── Main Content / Form ────────────────────────────────────────────── */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-6 py-8">
-        {loading ? (
+        {adminTab === 'recruiter_requests' ? (
+          <RecruiterRequestsManager />
+        ) : loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <div className="w-10 h-10 rounded-full border-2 border-emerald-500/20 border-t-emerald-400 animate-spin" />
             <p className="text-xs text-slate-400 font-medium">Loading your company profile...</p>

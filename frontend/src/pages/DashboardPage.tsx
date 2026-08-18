@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import RecruiterRequestsManager from '../components/RecruiterRequestsManager';
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
@@ -12,6 +13,8 @@ export default function DashboardPage() {
 
   const isCompanyAdmin = user?.role === 'company_admin';
   const isRecruiter = user?.role === 'recruiter';
+
+  const companyDisplayName = user?.company?.companyName || '';
 
   const initials = user?.name
     ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
@@ -78,7 +81,7 @@ export default function DashboardPage() {
                   color: '#34d399',
                 }}
               >
-                Company Admin {user?.companyName ? `• ${user.companyName}` : ''}
+                Company Admin {companyDisplayName ? `• ${companyDisplayName}` : ''}
               </span>
             </div>
           </div>
@@ -194,7 +197,7 @@ export default function DashboardPage() {
                   color: '#34d399',
                 }}
               >
-                Company Admin {user?.companyName ? `• ${user.companyName}` : ''}
+                Company Admin {companyDisplayName ? `• ${companyDisplayName}` : ''}
               </span>
             </div>
           </div>
@@ -254,7 +257,7 @@ export default function DashboardPage() {
               </span> 👋
             </h1>
             <p className="text-sm text-slate-400">
-              Company Administration Center {user?.companyName ? `• ${user.companyName}` : ''}
+              Company Administration Center {companyDisplayName ? `• ${companyDisplayName}` : ''}
             </p>
           </div>
 
@@ -295,40 +298,48 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            {/* Secondary Action Card: Recruiters & Team */}
+            {/* Secondary Action Card: Recruiters & Team Approvals */}
             <div
-              className="rounded-3xl p-8 border border-white/[0.08] flex flex-col justify-between"
+              className="rounded-3xl p-8 border border-purple-500/30 flex flex-col justify-between group transition-all hover:border-purple-500/50 hover:shadow-[0_10px_30px_rgba(168,85,247,0.1)]"
               style={{
-                background: 'rgba(13,17,23,0.75)',
+                background: 'linear-gradient(145deg, rgba(168,85,247,0.08), rgba(13,17,23,0.85))',
                 backdropFilter: 'blur(16px)',
               }}
             >
               <div>
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-white/[0.04] text-slate-400 border border-white/[0.08] mb-5">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-purple-500/20 text-purple-400 border border-purple-500/30 mb-5">
                   <svg className="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
                   </svg>
                 </div>
                 <div className="flex items-center gap-2 mb-2">
-                  <h2 className="text-lg font-bold text-slate-200">Recruiter Team & Jobs</h2>
-                  <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.08] text-slate-400">
-                    Coming Soon
+                  <h2 className="text-lg font-bold text-white">Recruiter Approvals</h2>
+                  <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
+                    Live
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed mb-6">
-                  Invite recruiters to your organization, assign job postings, and review candidates across your hiring pipelines.
+                  Review pending recruiter join requests, grant recruiter privileges, and manage your company's talent acquisition team.
                 </p>
               </div>
 
               <div className="pt-2">
-                <Link
-                  to="/profile"
-                  className="w-full py-3 rounded-xl font-semibold text-xs text-center text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all flex items-center justify-center gap-2"
+                <a
+                  href="#recruiter-requests-section"
+                  className="w-full py-3 rounded-xl font-bold text-xs text-center text-white bg-gradient-to-r from-purple-600 to-indigo-500 hover:from-purple-500 hover:to-indigo-400 transition-all shadow-lg shadow-purple-500/20 flex items-center justify-center gap-2"
                 >
-                  <span>Admin Account Settings</span>
-                </Link>
+                  <span>Review Recruiter Requests</span>
+                  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                </a>
               </div>
             </div>
+          </div>
+
+          {/* Recruiter Requests Manager Section */}
+          <div id="recruiter-requests-section" className="mt-10 scroll-mt-24">
+            <RecruiterRequestsManager />
           </div>
         </main>
       </div>
@@ -396,7 +407,7 @@ export default function DashboardPage() {
                   color: '#c084fc',
                 }}
               >
-                Recruiter {user?.companyName ? `• ${user.companyName}` : ''}
+                Recruiter {companyDisplayName ? `• ${companyDisplayName}` : ''}
               </span>
             </div>
           </div>
@@ -443,8 +454,70 @@ export default function DashboardPage() {
               <span className="gradient-text">{user?.name ?? 'Recruiter'}</span> 👋
             </h1>
             <p className="text-sm text-slate-400">
-              Recruiter Command Center {user?.companyName ? `• ${user.companyName}` : ''}
+              Recruiter Command Center {companyDisplayName ? `• ${companyDisplayName}` : ''}
             </p>
+          </div>
+
+          {/* Company Approval Status Banners for Recruiter */}
+          <div className="mb-8 text-left animate-fadeIn">
+            {user?.companyId && user.company ? (
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-start gap-3.5">
+                <span className="text-xl shrink-0">✅</span>
+                <div>
+                  <h3 className="text-sm font-bold text-emerald-200">Verified Company Recruiter</h3>
+                  <p className="text-xs text-emerald-300/80 mt-0.5 leading-relaxed">
+                    You are an officially approved recruiter for <strong>{user.company.companyName}</strong>. You have permission to post jobs and review candidates under this company.
+                  </p>
+                </div>
+              </div>
+            ) : user?.pendingRequest?.status === 'rejected' ? (
+              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-start gap-3.5">
+                <span className="text-xl shrink-0">❌</span>
+                <div className="flex-1">
+                  <h3 className="text-sm font-bold text-rose-200">Company Join Request Declined</h3>
+                  <p className="text-xs text-rose-300/80 mt-0.5 leading-relaxed">
+                    The administrator of <strong>{user.pendingRequest.company?.companyName || 'the requested company'}</strong> declined your request to join as recruiter.
+                  </p>
+                  <Link
+                    to="/profile"
+                    className="inline-flex items-center gap-1 mt-2.5 text-xs font-semibold text-rose-200 hover:text-white underline underline-offset-2"
+                  >
+                    Select Another Company in Account Settings →
+                  </Link>
+                </div>
+              </div>
+            ) : user?.pendingRequest?.status === 'pending' ? (
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex items-start gap-3.5">
+                <span className="text-xl shrink-0">⏳</span>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h3 className="text-sm font-bold text-amber-200">Company Approval Pending</h3>
+                    <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/40">
+                      Awaiting Admin Review
+                    </span>
+                  </div>
+                  <p className="text-xs text-amber-300/80 mt-1 leading-relaxed">
+                    Your request to join <strong>{user.pendingRequest.company?.companyName || 'your selected company'}</strong> as a recruiter has been submitted. The Company Admin must approve your request before you can publish listings.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 rounded-2xl bg-slate-800/60 border border-white/[0.08] text-slate-300 flex items-start gap-3.5">
+                <span className="text-xl shrink-0">🏢</span>
+                <div className="flex-1">
+                  <h3 className="text-sm font-bold text-slate-200">No Company Linked</h3>
+                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                    You have not selected a company to represent yet.
+                  </p>
+                  <Link
+                    to="/profile"
+                    className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2"
+                  >
+                    Connect with a Company in Account Settings →
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
 
           <div

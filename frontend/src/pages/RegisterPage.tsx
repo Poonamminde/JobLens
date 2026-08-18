@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '../hooks/useAuth';
 import type { UserRole } from '../context/AuthContext';
+import { fetchRegisteredCompanies, type RegisteredCompany } from '../api/companyApi';
 import OAuthButtons from '../components/OAuthButtons';
 
 const registerSchema = z
@@ -67,10 +68,21 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState<UserRole>('user');
   const [companyName, setCompanyName] = useState('');
+  const [selectedCompanyId, setSelectedCompanyId] = useState('');
+  const [registeredCompanies, setRegisteredCompanies] = useState<RegisteredCompany[]>([]);
+  const [loadingCompanies, setLoadingCompanies] = useState(false);
   const [serverError, setServerError] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [pwValue, setPwValue] = useState('');
+
+  useEffect(() => {
+    setLoadingCompanies(true);
+    fetchRegisteredCompanies()
+      .then((data) => setRegisteredCompanies(data || []))
+      .catch((err) => console.error('Failed to load registered companies', err))
+      .finally(() => setLoadingCompanies(false));
+  }, []);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } =
     useForm<RegisterForm>({ resolver: zodResolver(registerSchema) });
@@ -80,12 +92,23 @@ export default function RegisterPage() {
   const onSubmit = async (data: RegisterForm) => {
     setServerError('');
     try {
+      if (selectedRole === 'company_admin' && !companyName.trim()) {
+        setServerError('Please enter your company name');
+        return;
+      }
+
+      if (selectedRole === 'recruiter' && !selectedCompanyId) {
+        setServerError('Please select a company to join');
+        return;
+      }
+
       await registerUser(
         data.name,
         data.email,
         data.password,
         selectedRole,
-        selectedRole !== 'user' ? companyName.trim() : undefined
+        selectedRole === 'recruiter' ? selectedCompanyId : undefined,
+        selectedRole === 'company_admin' ? companyName.trim() : undefined
       );
       navigate(selectedRole === 'company_admin' ? '/company-profile' : '/dashboard');
     } catch (err) {
@@ -254,11 +277,55 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Optional Company Name for Recruiters and Company Admins */}
-          {(selectedRole === 'recruiter' || selectedRole === 'company_admin') && (
+          {/* Recruiter: Dropdown of available registered companies */}
+          {selectedRole === 'recruiter' && (
+            <div className="flex flex-col gap-1.5 animate-fadeIn">
+              <label htmlFor="reg-company-select" className="text-[0.82rem] font-medium text-slate-400 tracking-wide">
+                Select Company to Join *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none flex items-center">
+                  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+                  </svg>
+                </span>
+                <select
+                  id="reg-company-select"
+                  value={selectedCompanyId}
+                  onChange={(e) => setSelectedCompanyId(e.target.value)}
+                  required
+                  className={`${inputBase} ${inputNormal} appearance-none cursor-pointer bg-slate-900/90 text-slate-100 pr-10`}
+                >
+                  <option value="" className="bg-slate-900 text-slate-400">
+                    {loadingCompanies
+                      ? 'Loading available companies…'
+                      : registeredCompanies.length === 0
+                      ? 'No registered companies found'
+                      : '-- Select a company --'}
+                  </option>
+                  {registeredCompanies.map((c) => (
+                    <option key={c._id} value={c._id} className="bg-slate-900 text-slate-100">
+                      {c.companyName} {c.industry ? `(${c.industry})` : ''}
+                    </option>
+                  ))}
+                </select>
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none flex items-center">
+                  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </span>
+              </div>
+              <p className="text-[0.72rem] text-slate-400">
+                Choose the company you are recruiting for. The company admin will review and approve your request.
+              </p>
+            </div>
+          )}
+
+          {/* Company Admin: Company Name input */}
+          {selectedRole === 'company_admin' && (
             <div className="flex flex-col gap-1.5 animate-fadeIn">
               <label htmlFor="reg-company" className="text-[0.82rem] font-medium text-slate-400 tracking-wide">
-                Company / Organization Name {selectedRole === 'company_admin' ? '*' : ''}
+                Company / Organization Name *
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none flex items-center">
@@ -272,7 +339,7 @@ export default function RegisterPage() {
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="e.g. Acme Technologies Inc."
-                  required={selectedRole === 'company_admin'}
+                  required
                   className={`${inputBase} ${inputNormal}`}
                 />
               </div>

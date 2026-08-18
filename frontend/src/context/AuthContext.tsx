@@ -11,12 +11,33 @@ import axiosInstance from '../api/axiosInstance';
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type UserRole = 'user' | 'recruiter' | 'company_admin';
 
+export interface CompanySummary {
+  _id: string;
+  companyName: string;
+  industry?: string;
+  logoUrl?: string;
+}
+
+export interface PendingRequestInfo {
+  _id: string;
+  status: 'pending' | 'approved' | 'rejected';
+  company?: {
+    _id: string;
+    companyName: string;
+    industry?: string;
+    logoUrl?: string;
+  } | null;
+  requestedAt?: string;
+}
+
 export interface User {
   _id: string;
   name: string;
   email: string;
   role: UserRole;
-  companyName?: string;
+  companyId?: string | null;
+  company?: CompanySummary | null;
+  pendingRequest?: PendingRequestInfo | null;
   createdAt: string;
 }
 
@@ -32,9 +53,10 @@ interface AuthContextType {
     email: string,
     password: string,
     role?: UserRole,
+    companyId?: string,
     companyName?: string
   ) => Promise<void>;
-  updateAccount: (data: { name?: string; companyName?: string }) => Promise<void>;
+  updateAccount: (data: { name?: string; companyId?: string; companyName?: string }) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -77,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string,
     password: string,
     role: UserRole = 'user',
+    companyId?: string,
     companyName?: string
   ): Promise<void> => {
     const { data } = await axiosInstance.post<{ success: boolean; user: User }>('/auth/register', {
@@ -84,12 +107,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       password,
       role,
+      companyId,
       companyName,
     });
     setUser(data.user);
   };
 
-  const updateAccount = async (accountData: { name?: string; companyName?: string }): Promise<void> => {
+  const updateAccount = async (accountData: { name?: string; companyId?: string; companyName?: string }): Promise<void> => {
     const { data } = await axiosInstance.put<{ success: boolean; user: User }>('/auth/account', accountData);
     setUser(data.user);
   };
@@ -129,9 +153,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw new Error(extractMessage(err));
           }
         },
-        register: async (name, email, password, role, companyName) => {
+        register: async (name, email, password, role, companyId, companyName) => {
           try {
-            await register(name, email, password, role, companyName);
+            await register(name, email, password, role, companyId, companyName);
           } catch (err) {
             throw new Error(extractMessage(err));
           }

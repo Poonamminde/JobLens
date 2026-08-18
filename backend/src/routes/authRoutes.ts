@@ -43,6 +43,9 @@ const registerValidation = [
   body('role')
     .optional()
     .isIn(['user', 'recruiter', 'company_admin']).withMessage('Role must be user, recruiter, or company_admin'),
+  body('companyId')
+    .optional()
+    .trim(),
   body('companyName')
     .optional()
     .trim()

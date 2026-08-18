@@ -7,6 +7,10 @@ import {
   type UserProfile,
   type SocialLink,
 } from '../api/userProfileApi';
+import {
+  fetchRegisteredCompanies,
+  type RegisteredCompany,
+} from '../api/companyApi';
 
 const PLATFORM_OPTIONS = [
   { value: 'LinkedIn', label: 'LinkedIn', color: '#0a66c2', iconType: 'linkedin' },
@@ -127,7 +131,11 @@ export default function ProfilePage() {
 
   // Recruiter & Admin fields
   const [recruiterName, setRecruiterName] = useState(user?.name || '');
-  const [companyName, setCompanyName] = useState(user?.companyName || '');
+  const [companyName, setCompanyName] = useState(user?.company?.companyName || '');
+  const [registeredCompanies, setRegisteredCompanies] = useState<RegisteredCompany[]>([]);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>(
+    user?.companyId || user?.pendingRequest?.company?._id || ''
+  );
 
   // Candidate Profile fields (stored in separate Profile collection)
   const [candidateName, setCandidateName] = useState(user?.name || '');
@@ -186,6 +194,25 @@ export default function ProfilePage() {
     }
   }, [isRecruiter]);
 
+  useEffect(() => {
+    if (isRecruiter) {
+      fetchRegisteredCompanies()
+        .then((companies) => setRegisteredCompanies(companies || []))
+        .catch((err) => console.error('Failed to load registered companies', err));
+    }
+  }, [isRecruiter]);
+
+  useEffect(() => {
+    if (user?.companyId) {
+      setSelectedCompanyId(user.companyId);
+    } else if (user?.pendingRequest?.company?._id) {
+      setSelectedCompanyId(user.pendingRequest.company._id);
+    }
+    if (user?.company?.companyName) {
+      setCompanyName(user.company.companyName);
+    }
+  }, [user]);
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
@@ -240,21 +267,32 @@ export default function ProfilePage() {
     setSocialLinks((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // ─── Recruiter Account Submit ───────────────────────────────────────────────
+  // ─── Recruiter & Admin Account Submit ──────────────────────────────────────
   const handleRecruiterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
     setSavingProfile(true);
 
     try {
-      await updateAccount({
-        name: recruiterName,
-        companyName,
-      });
-      setStatusMessage({ text: 'Recruiter account updated successfully!', type: 'success' });
+      if (isRecruiter) {
+        await updateAccount({
+          name: recruiterName,
+          companyId: selectedCompanyId || undefined,
+        });
+        setStatusMessage({
+          text: 'Recruiter account updated! If you selected a company, an approval request has been submitted to the admin.',
+          type: 'success',
+        });
+      } else {
+        await updateAccount({
+          name: recruiterName,
+          companyName: companyName.trim(),
+        });
+        setStatusMessage({ text: 'Company Admin account updated successfully!', type: 'success' });
+      }
     } catch (err) {
       setStatusMessage({
-        text: err instanceof Error ? err.message : 'Failed to update recruiter account',
+        text: err instanceof Error ? err.message : 'Failed to update account',
         type: 'error',
       });
     } finally {
@@ -492,12 +530,12 @@ export default function ProfilePage() {
                   {user?.email}
                 </span>
 
-                {isRecruiter && user?.companyName && (
+                {isRecruiter && user?.company?.companyName && (
                   <span className="flex items-center gap-1.5 text-purple-300">
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
-                    {user.companyName}
+                    {user.company.companyName}
                   </span>
                 )}
 
@@ -635,17 +673,76 @@ export default function ProfilePage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                        Company Name
-                      </label>
-                      <input
-                        type="text"
-                        value={companyName}
-                        onChange={(e) => setCompanyName(e.target.value)}
-                        id="recruiter-company-input"
-                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500"
-                        placeholder="e.g. Acme Technologies Inc."
-                      />
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-semibold text-slate-300">
+                          {isRecruiter ? 'Associated Company' : 'Company Name'}
+                        </label>
+                        {isRecruiter && (
+                          <span
+                            className={`text-[0.65rem] font-bold px-2 py-0.5 rounded-full ${
+                              user?.companyId
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                : user?.pendingRequest?.status === 'rejected'
+                                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                : user?.pendingRequest?.status === 'pending'
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                : 'bg-slate-500/20 text-slate-400 border border-slate-500/40'
+                            }`}
+                          >
+                            {user?.companyId
+                              ? '✓ Approved'
+                              : user?.pendingRequest?.status === 'rejected'
+                              ? '✕ Rejected'
+                              : user?.pendingRequest?.status === 'pending'
+                              ? '⏳ Pending Approval'
+                              : 'No Company'}
+                          </span>
+                        )}
+                      </div>
+
+                      {isRecruiter ? (
+                        <>
+                          <div className="relative">
+                            <select
+                              id="recruiter-company-select"
+                              value={selectedCompanyId}
+                              onChange={(e) => setSelectedCompanyId(e.target.value)}
+                              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 focus:border-purple-500 focus:outline-none text-sm text-white appearance-none cursor-pointer pr-10"
+                            >
+                              <option value="" className="bg-slate-900 text-slate-400">
+                                {registeredCompanies.length === 0
+                                  ? 'No companies available'
+                                  : '-- Select a company to join --'}
+                              </option>
+                              {registeredCompanies.map((c) => (
+                                <option key={c._id} value={c._id} className="bg-slate-900 text-white">
+                                  {c.companyName} {c.industry ? `(${c.industry})` : ''}
+                                </option>
+                              ))}
+                            </select>
+                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs">
+                              ▼
+                            </span>
+                          </div>
+                          {user?.company && (
+                            <p className="text-[0.72rem] text-slate-400 mt-1.5">
+                              Approved company: <strong className="text-emerald-300">{user.company.companyName}</strong>
+                            </p>
+                          )}
+                          <p className="text-[0.7rem] text-slate-400 mt-1">
+                            Selecting another company sends an approval request to that company's admin.
+                          </p>
+                        </>
+                      ) : (
+                        <input
+                          type="text"
+                          value={companyName}
+                          onChange={(e) => setCompanyName(e.target.value)}
+                          id="recruiter-company-input"
+                          className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                          placeholder="e.g. Acme Technologies Inc."
+                        />
+                      )}
                     </div>
                   </div>
 

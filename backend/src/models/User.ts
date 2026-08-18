@@ -1,4 +1,4 @@
-import mongoose, { Document, Schema } from 'mongoose';
+import mongoose, { Document, Schema, type Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 export type UserRole = 'user' | 'recruiter' | 'company_admin';
@@ -8,7 +8,7 @@ export interface IUser extends Document {
   email: string;
   password?: string;
   role: UserRole;
-  companyName?: string;
+  companyId?: Types.ObjectId | null;
   googleId?: string;
   createdAt: Date;
   matchPassword(enteredPassword: string): Promise<boolean>;
@@ -35,10 +35,10 @@ const userSchema = new Schema<IUser>(
       enum: ['user', 'recruiter', 'company_admin'],
       default: 'user',
     },
-    companyName: {
-      type: String,
-      trim: true,
-      default: '',
+    companyId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Company',
+      default: null,
     },
     password: {
       type: String,
