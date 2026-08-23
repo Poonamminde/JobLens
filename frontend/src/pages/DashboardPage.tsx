@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import RecruiterRequestsManager from '../components/RecruiterRequestsManager';
+import RecruiterJobManager from '../components/recruiter/jobpost/RecruiterJobManager';
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
@@ -24,29 +25,31 @@ export default function DashboardPage() {
   if (isCompanyAdmin) {
     return (
       <div
-        className="min-h-screen relative overflow-x-hidden text-slate-100"
+        className="min-h-screen relative text-slate-100"
         style={{
           background:
             'radial-gradient(ellipse 80% 40% at 50% -20%, rgba(16,185,129,0.14) 0%, transparent 60%), #030712',
         }}
       >
         {/* Background Orbs */}
-        <div
-          className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-25"
-          style={{
-            background: 'radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%)',
-            top: '-120px',
-            left: '-100px',
-          }}
-        />
-        <div
-          className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
-          style={{
-            background: 'radial-gradient(circle, rgba(20,184,166,0.2), transparent 70%)',
-            bottom: '-100px',
-            right: '-80px',
-          }}
-        />
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          <div
+            className="absolute w-[500px] h-[500px] rounded-full blur-[80px] animate-orb-1 opacity-25"
+            style={{
+              background: 'radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%)',
+              top: '-120px',
+              left: '-100px',
+            }}
+          />
+          <div
+            className="absolute w-[400px] h-[400px] rounded-full blur-[80px] animate-orb-2 opacity-20"
+            style={{
+              background: 'radial-gradient(circle, rgba(20,184,166,0.2), transparent 70%)',
+              bottom: '-100px',
+              right: '-80px',
+            }}
+          />
+        </div>
 
         {/* Company Admin Navbar */}
         <nav
@@ -140,29 +143,31 @@ export default function DashboardPage() {
   if (isCompanyAdmin) {
     return (
       <div
-        className="min-h-screen relative overflow-x-hidden text-slate-100"
+        className="min-h-screen relative text-slate-100"
         style={{
           background:
             'radial-gradient(ellipse 80% 40% at 50% -20%, rgba(16,185,129,0.14) 0%, transparent 60%), #030712',
         }}
       >
         {/* Background Orbs */}
-        <div
-          className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-25"
-          style={{
-            background: 'radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%)',
-            top: '-120px',
-            left: '-100px',
-          }}
-        />
-        <div
-          className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
-          style={{
-            background: 'radial-gradient(circle, rgba(20,184,166,0.2), transparent 70%)',
-            bottom: '-100px',
-            right: '-80px',
-          }}
-        />
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          <div
+            className="absolute w-[500px] h-[500px] rounded-full blur-[80px] animate-orb-1 opacity-25"
+            style={{
+              background: 'radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%)',
+              top: '-120px',
+              left: '-100px',
+            }}
+          />
+          <div
+            className="absolute w-[400px] h-[400px] rounded-full blur-[80px] animate-orb-2 opacity-20"
+            style={{
+              background: 'radial-gradient(circle, rgba(20,184,166,0.2), transparent 70%)',
+              bottom: '-100px',
+              right: '-80px',
+            }}
+          />
+        </div>
 
         {/* Company Admin Navbar */}
         <nav
@@ -346,33 +351,35 @@ export default function DashboardPage() {
     );
   }
 
-  // ─── Recruiter Dashboard: Empty as requested ──────────────────────────────
+  // ─── Recruiter Dashboard ───────────────────────────────────────────────────
   if (isRecruiter) {
     return (
       <div
-        className="min-h-screen relative overflow-x-hidden text-slate-100"
+        className="min-h-screen relative text-slate-100"
         style={{
           background:
             'radial-gradient(ellipse 80% 40% at 50% -20%, rgba(168,85,247,0.14) 0%, transparent 60%), #030712',
         }}
       >
         {/* Background Orbs */}
-        <div
-          className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-25"
-          style={{
-            background: 'radial-gradient(circle, rgba(168,85,247,0.25), transparent 70%)',
-            top: '-120px',
-            left: '-100px',
-          }}
-        />
-        <div
-          className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
-          style={{
-            background: 'radial-gradient(circle, rgba(99,102,241,0.2), transparent 70%)',
-            bottom: '-100px',
-            right: '-80px',
-          }}
-        />
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          <div
+            className="absolute w-[500px] h-[500px] rounded-full blur-[80px] animate-orb-1 opacity-25"
+            style={{
+              background: 'radial-gradient(circle, rgba(168,85,247,0.25), transparent 70%)',
+              top: '-120px',
+              left: '-100px',
+            }}
+          />
+          <div
+            className="absolute w-[400px] h-[400px] rounded-full blur-[80px] animate-orb-2 opacity-20"
+            style={{
+              background: 'radial-gradient(circle, rgba(99,102,241,0.2), transparent 70%)',
+              bottom: '-100px',
+              right: '-80px',
+            }}
+          />
+        </div>
 
         {/* Recruiter Navbar */}
         <nav
@@ -446,8 +453,8 @@ export default function DashboardPage() {
           </div>
         </nav>
 
-        {/* Empty Recruiter Main */}
-        <main className="max-w-[700px] mx-auto px-6 py-20 relative z-10 text-center">
+        {/* Recruiter Main */}
+        <main className={`mx-auto px-6 py-12 relative z-10 ${user?.companyId && user?.company ? 'max-w-5xl' : 'max-w-[700px] text-center'}`}>
           <div className="mb-8">
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-100 mb-2">
               Welcome back,{' '}
@@ -458,86 +465,82 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          {/* Company Approval Status Banners for Recruiter */}
-          <div className="mb-8 text-left animate-fadeIn">
-            {user?.companyId && user.company ? (
-              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-start gap-3.5">
-                <span className="text-xl shrink-0">✅</span>
-                <div>
-                  <h3 className="text-sm font-bold text-emerald-200">Verified Company Recruiter</h3>
-                  <p className="text-xs text-emerald-300/80 mt-0.5 leading-relaxed">
-                    You are an officially approved recruiter for <strong>{user.company.companyName}</strong>. You have permission to post jobs and review candidates under this company.
-                  </p>
-                </div>
-              </div>
-            ) : user?.pendingRequest?.status === 'rejected' ? (
-              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-start gap-3.5">
-                <span className="text-xl shrink-0">❌</span>
-                <div className="flex-1">
-                  <h3 className="text-sm font-bold text-rose-200">Company Join Request Declined</h3>
-                  <p className="text-xs text-rose-300/80 mt-0.5 leading-relaxed">
-                    The administrator of <strong>{user.pendingRequest.company?.companyName || 'the requested company'}</strong> declined your request to join as recruiter.
-                  </p>
-                  <Link
-                    to="/profile"
-                    className="inline-flex items-center gap-1 mt-2.5 text-xs font-semibold text-rose-200 hover:text-white underline underline-offset-2"
-                  >
-                    Select Another Company in Account Settings →
-                  </Link>
-                </div>
-              </div>
-            ) : user?.pendingRequest?.status === 'pending' ? (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex items-start gap-3.5">
-                <span className="text-xl shrink-0">⏳</span>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <h3 className="text-sm font-bold text-amber-200">Company Approval Pending</h3>
-                    <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/40">
-                      Awaiting Admin Review
-                    </span>
+          {user?.companyId && user.company ? (
+            <RecruiterJobManager />
+          ) : (
+            <>
+              {/* Company Approval Status Banners for Recruiter awaiting approval */}
+              <div className="mb-8 text-left animate-fadeIn">
+                {user?.pendingRequest?.status === 'rejected' ? (
+                  <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-start gap-3.5">
+                    <span className="text-xl shrink-0">❌</span>
+                    <div className="flex-1">
+                      <h3 className="text-sm font-bold text-rose-200">Company Join Request Declined</h3>
+                      <p className="text-xs text-rose-300/80 mt-0.5 leading-relaxed">
+                        The administrator of <strong>{user.pendingRequest.company?.companyName || 'the requested company'}</strong> declined your request to join as recruiter.
+                      </p>
+                      <Link
+                        to="/profile"
+                        className="inline-flex items-center gap-1 mt-2.5 text-xs font-semibold text-rose-200 hover:text-white underline underline-offset-2"
+                      >
+                        Select Another Company in Account Settings →
+                      </Link>
+                    </div>
                   </div>
-                  <p className="text-xs text-amber-300/80 mt-1 leading-relaxed">
-                    Your request to join <strong>{user.pendingRequest.company?.companyName || 'your selected company'}</strong> as a recruiter has been submitted. The Company Admin must approve your request before you can publish listings.
-                  </p>
-                </div>
+                ) : user?.pendingRequest?.status === 'pending' ? (
+                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex items-start gap-3.5">
+                    <span className="text-xl shrink-0">⏳</span>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 className="text-sm font-bold text-amber-200">Company Approval Pending</h3>
+                        <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/40">
+                          Awaiting Admin Review
+                        </span>
+                      </div>
+                      <p className="text-xs text-amber-300/80 mt-1 leading-relaxed">
+                        Your request to join <strong>{user.pendingRequest.company?.companyName || 'your selected company'}</strong> as a recruiter has been submitted. The Company Admin must approve your request before you can publish listings.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-2xl bg-slate-800/60 border border-white/[0.08] text-slate-300 flex items-start gap-3.5">
+                    <span className="text-xl shrink-0">🏢</span>
+                    <div className="flex-1">
+                      <h3 className="text-sm font-bold text-slate-200">No Company Linked</h3>
+                      <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                        You have not selected a company to represent yet.
+                      </p>
+                      <Link
+                        to="/profile"
+                        className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2"
+                      >
+                        Connect with a Company in Account Settings →
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="p-4 rounded-2xl bg-slate-800/60 border border-white/[0.08] text-slate-300 flex items-start gap-3.5">
-                <span className="text-xl shrink-0">🏢</span>
-                <div className="flex-1">
-                  <h3 className="text-sm font-bold text-slate-200">No Company Linked</h3>
-                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                    You have not selected a company to represent yet.
-                  </p>
-                  <Link
-                    to="/profile"
-                    className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2"
-                  >
-                    Connect with a Company in Account Settings →
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
 
-          <div
-            className="rounded-3xl p-12 text-center border border-white/[0.08]"
-            style={{
-              background: 'rgba(13,17,23,0.75)',
-              backdropFilter: 'blur(16px)',
-              boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
-            }}
-          >
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-purple-500/10 text-purple-400 border border-purple-500/20">
-              <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-            <h2 className="text-lg font-bold text-slate-200 mb-1">Recruiter Dashboard</h2>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              Your recruiter account is active. Features will be added here soon.
-            </p>
-          </div>
+              <div
+                className="rounded-3xl p-12 text-center border border-white/[0.08]"
+                style={{
+                  background: 'rgba(13,17,23,0.75)',
+                  backdropFilter: 'blur(16px)',
+                  boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
+                }}
+              >
+                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                  <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                </div>
+                <h2 className="text-lg font-bold text-slate-200 mb-1">Company Access Required</h2>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                  Once your company affiliation is approved by the Company Admin, you will be able to publish and manage job postings here.
+                </p>
+              </div>
+            </>
+          )}
         </main>
       </div>
     );
@@ -600,29 +603,31 @@ export default function DashboardPage() {
 
   return (
     <div
-      className="min-h-screen relative overflow-x-hidden"
+      className="min-h-screen relative"
       style={{
         background:
           'radial-gradient(ellipse 80% 40% at 50% -20%, rgba(99,102,241,0.12) 0%, transparent 60%), #030712',
       }}
     >
-      {/* Orbs */}
-      <div
-        className="absolute w-[500px] h-[500px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-30"
-        style={{
-          background: 'radial-gradient(circle, rgba(99,102,241,0.25), transparent 70%)',
-          top: '-120px',
-          left: '-100px',
-        }}
-      />
-      <div
-        className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-20"
-        style={{
-          background: 'radial-gradient(circle, rgba(167,139,250,0.2), transparent 70%)',
-          bottom: '-100px',
-          right: '-80px',
-        }}
-      />
+      {/* Background Orbs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div
+          className="absolute w-[500px] h-[500px] rounded-full blur-[80px] animate-orb-1 opacity-30"
+          style={{
+            background: 'radial-gradient(circle, rgba(99,102,241,0.25), transparent 70%)',
+            top: '-120px',
+            left: '-100px',
+          }}
+        />
+        <div
+          className="absolute w-[400px] h-[400px] rounded-full blur-[80px] animate-orb-2 opacity-20"
+          style={{
+            background: 'radial-gradient(circle, rgba(167,139,250,0.2), transparent 70%)',
+            bottom: '-100px',
+            right: '-80px',
+          }}
+        />
+      </div>
 
       {/* Navbar */}
       <nav

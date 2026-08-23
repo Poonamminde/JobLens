@@ -9,6 +9,7 @@ import atsRoutes from './routes/atsRoutes.js';
 import resumeRoutes from './routes/resumeRoutes.js';
 import userProfileRoutes from './routes/userProfileRoutes.js';
 import companyRoutes from './routes/companyRoutes.js';
+import jobPostRoutes from './routes/jobPostRoutes.js';
 import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
@@ -35,6 +36,7 @@ app.use('/api/user-profile', userProfileRoutes);
 app.use('/api/profile', userProfileRoutes);
 app.use('/api/companies', companyRoutes);
 app.use('/api/company-profile', companyRoutes);
+app.use('/api/job-posts', jobPostRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/ats', atsRoutes);
 app.use('/api/resumes', resumeRoutes);
