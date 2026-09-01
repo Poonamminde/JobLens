@@ -10,6 +10,8 @@ import AtsScorePage from './pages/AtsScorePage';
 import ResumeBuilderPage from './pages/ResumeBuilderPage';
 import ProfilePage from './pages/ProfilePage';
 import CompanyProfilePage from './pages/CompanyProfilePage';
+import JobPostsPage from './pages/JobPostsPage';
+import JobPostDetailPage from './pages/JobPostDetailPage';
 
 function App() {
   return (
@@ -32,6 +34,8 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/ats" element={<AtsScorePage />} />
+            <Route path="/jobs" element={<JobPostsPage />} />
+            <Route path="/jobs/:id" element={<JobPostDetailPage />} />
           </Route>
 
           {/* Company Admin routes */}

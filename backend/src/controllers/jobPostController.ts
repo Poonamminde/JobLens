@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
 import JobPost from '../models/JobPost.js';
+import Company from '../models/Company.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 function getRecruiterUser(req: Request) {
@@ -164,14 +165,13 @@ export const getCompanyJobPosts = async (
 };
 
 // ─── GET /api/job-posts/:id ───────────────────────────────────────────────────
-// Recruiter fetches a specific job post belonging to their company
+// Fetches a specific job post (active for all authenticated users; draft/closed for the owner recruiter)
 export const getJobPostById = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const user = getRecruiterUser(req);
     const { id } = req.params;
 
     if (!id || !mongoose.isValidObjectId(id)) {
@@ -181,7 +181,7 @@ export const getJobPostById = async (
 
     const job = await JobPost.findById(id)
       .populate('recruiterId', 'name email createdAt')
-      .populate('companyId', 'companyName industry logoUrl')
+      .populate('companyId', 'companyName industry logoUrl website tagline headquarters locations description benefits')
       .lean();
 
     if (!job) {
@@ -189,25 +189,29 @@ export const getJobPostById = async (
       return;
     }
 
-    const recruiterObj = job.recruiterId as unknown as { _id?: unknown };
-    const recruiterIdStr = recruiterObj?._id ? String(recruiterObj._id) : String(job.recruiterId || '');
-
-    const companyObj = job.companyId as unknown as { _id?: unknown };
-    const companyIdStr = companyObj?._id ? String(companyObj._id) : String(job.companyId || '');
-
-    if (
-      !user.companyId ||
-      companyIdStr !== user.companyId.toString() ||
-      recruiterIdStr !== user._id.toString()
-    ) {
-      next(new AppError('You are only authorized to view your own job posts', 403));
+    // Active job posts are visible to all authenticated users
+    if (job.status === 'active') {
+      res.status(200).json({
+        success: true,
+        data: job,
+      });
       return;
     }
 
-    res.status(200).json({
-      success: true,
-      data: job,
-    });
+    // Draft or closed job posts are only visible to the authoring recruiter
+    if (req.user && req.user.role === 'recruiter') {
+      const recruiterObj = job.recruiterId as unknown as { _id?: unknown };
+      const recruiterIdStr = recruiterObj?._id ? String(recruiterObj._id) : String(job.recruiterId || '');
+      if (recruiterIdStr === req.user._id.toString()) {
+        res.status(200).json({
+          success: true,
+          data: job,
+        });
+        return;
+      }
+    }
+
+    next(new AppError('Job post not found or no longer active', 404));
   } catch (err) {
     next(err);
   }
@@ -321,4 +325,133 @@ export const deleteJobPost = async (
     next(err);
   }
 };
+
+// ─── GET /api/job-posts/explore ───────────────────────────────────────────────
+// User/Candidate explores all active job posts across companies
+export const getPublicJobPosts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const {
+      search,
+      workplaceType,
+      employmentType,
+      experienceLevel,
+    } = req.query as {
+      search?: string;
+      workplaceType?: string;
+      employmentType?: string;
+      experienceLevel?: string;
+    };
+
+    // Candidates only see ACTIVE postings
+    const filter: Record<string, unknown> = {
+      status: 'active',
+    };
+
+    if (workplaceType && ['On-site', 'Hybrid', 'Remote'].includes(workplaceType)) {
+      filter['workplaceType'] = workplaceType;
+    }
+
+    if (employmentType && ['Full-time', 'Part-time', 'Contract', 'Internship'].includes(employmentType)) {
+      filter['employmentType'] = employmentType;
+    }
+
+    if (
+      experienceLevel &&
+      ['Entry Level', 'Mid Level', 'Senior Level', 'Lead', 'Executive'].includes(experienceLevel)
+    ) {
+      filter['experienceLevel'] = experienceLevel;
+    }
+
+    if (search && search.trim()) {
+      const escaped = search.trim().replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+
+      // Also match company names
+      const matchingCompanies = await Company.find({ companyName: regex })
+        .select('_id')
+        .lean();
+      const matchingCompanyIds = matchingCompanies.map((c) => c._id);
+
+      const orConditions: Record<string, unknown>[] = [
+        { title: regex },
+        { location: regex },
+        { skills: { $elemMatch: { $regex: regex } } },
+      ];
+
+      if (matchingCompanyIds.length > 0) {
+        orConditions.push({ companyId: { $in: matchingCompanyIds } });
+      }
+
+      filter['$or'] = orConditions;
+    }
+
+    const jobs = await JobPost.find(filter)
+      .populate('companyId', 'companyName industry logoUrl website tagline headquarters locations')
+      .populate('recruiterId', 'name email')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      count: jobs.length,
+      data: jobs,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── GET /api/job-posts/explore/:id ───────────────────────────────────────────
+// User/Candidate views full details of an active job post
+export const getPublicJobPostById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    if (!id || !mongoose.isValidObjectId(id)) {
+      next(new AppError('Invalid job post ID', 400));
+      return;
+    }
+
+    const job = await JobPost.findOne({ _id: id, status: 'active' })
+      .populate('companyId', 'companyName industry logoUrl website tagline headquarters locations description benefits')
+      .populate('recruiterId', 'name email')
+      .lean();
+
+    if (!job) {
+      next(new AppError('Job post not found or no longer active', 404));
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      data: job,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ─── GET /api/job-posts ───────────────────────────────────────────────────────
+// Dispatches to recruiter's own posts or public active posts
+export const getJobPosts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  // If user is candidate, or if public/explore view is explicitly requested
+  if (req.user?.role !== 'recruiter' || req.query['scope'] === 'public' || req.query['explore'] === 'true') {
+    return getPublicJobPosts(req, res, next);
+  }
+  return getCompanyJobPosts(req, res, next);
+};
+
+
 

@@ -17,6 +17,12 @@ export interface CompanySummary {
   companyName: string;
   industry?: string;
   logoUrl?: string;
+  website?: string;
+  tagline?: string;
+  headquarters?: string;
+  locations?: string[];
+  description?: string;
+  benefits?: string[];
 }
 
 export interface JobPost {
@@ -100,4 +106,31 @@ export const updateJobPost = async (
 export const deleteJobPost = async (id: string): Promise<void> => {
   await axiosInstance.delete(`/job-posts/${id}`);
 };
+
+export interface PublicJobFilterParams {
+  search?: string;
+  workplaceType?: string;
+  employmentType?: string;
+  experienceLevel?: string;
+}
+
+export const fetchExploreJobPosts = async (
+  params?: PublicJobFilterParams
+): Promise<JobPost[]> => {
+  const { data } = await axiosInstance.get<{
+    success: boolean;
+    count: number;
+    data: JobPost[];
+  }>('/job-posts', { params: { ...params, scope: 'public' } });
+  return data.data;
+};
+
+export const fetchExploreJobPostById = async (id: string): Promise<JobPost> => {
+  const { data } = await axiosInstance.get<{
+    success: boolean;
+    data: JobPost;
+  }>(`/job-posts/${id}`);
+  return data.data;
+};
+
 

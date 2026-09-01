@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { protect, authorize } from '../middleware/auth.js';
 import {
   createJobPost,
-  getCompanyJobPosts,
+  getJobPosts,
   getJobPostById,
   updateJobPost,
   deleteJobPost,
@@ -10,17 +10,16 @@ import {
 
 const router = Router();
 
-// All routes are strictly for recruiters only as requested
-router.use(protect, authorize('recruiter'));
+// All routes require authentication
+router.use(protect);
 
 router.route('/')
-  .post(createJobPost)
-  .get(getCompanyJobPosts);
+  .get(getJobPosts)
+  .post(authorize('recruiter'), createJobPost);
 
 router.route('/:id')
   .get(getJobPostById)
-  .put(updateJobPost)
-  .delete(deleteJobPost);
+  .put(authorize('recruiter'), updateJobPost)
+  .delete(authorize('recruiter'), deleteJobPost);
 
 export default router;
-
