@@ -1,12 +1,95 @@
 import type { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
-import JobApplication from '../models/JobApplication.js';
+import JobApplication, { type EmploymentType } from '../models/JobApplication.js';
+import CandidateApplication from '../models/CandidateApplication.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 function getUserId(req: Request): mongoose.Types.ObjectId {
   if (!req.user) throw new AppError('Not authorized', 401);
   return req.user._id as mongoose.Types.ObjectId;
 }
+
+// ─── Auto-sync direct candidate applications to personal Job Tracker ─────────
+export const syncCandidateApplicationsToTracker = async (
+  userId: mongoose.Types.ObjectId
+): Promise<void> => {
+  try {
+    const candidateApps = await CandidateApplication.find({ userId })
+      .populate({
+        path: 'jobPostId',
+        select: 'title description location employmentType salaryMin salaryMax salaryCurrency skills companyId',
+        populate: {
+          path: 'companyId',
+          select: 'companyName',
+        },
+      })
+      .lean();
+
+    for (const app of candidateApps) {
+      const job = app.jobPostId as unknown as {
+        _id: mongoose.Types.ObjectId;
+        title: string;
+        description?: string;
+        location?: string;
+        employmentType?: string;
+        salaryMin?: number;
+        salaryMax?: number;
+        salaryCurrency?: string;
+        skills?: string[];
+        companyId?: { companyName?: string } | string;
+      } | null;
+
+      if (!job || !job.title) continue;
+
+      const companyName =
+        typeof job.companyId === 'object' && job.companyId?.companyName
+          ? job.companyId.companyName
+          : 'Verified Company';
+
+      const existing = await JobApplication.findOne({
+        userId,
+        $or: [
+          { jobTitle: job.title, companyName },
+          { jobUrl: { $regex: String(job._id) } },
+        ],
+      });
+
+      if (!existing) {
+        const empType = ['Full-time', 'Part-time', 'Contract', 'Internship'].includes(
+          job.employmentType || ''
+        )
+          ? (job.employmentType as EmploymentType)
+          : 'Full-time';
+
+        await JobApplication.create({
+          userId,
+          jobTitle: job.title,
+          companyName,
+          jobDescription: job.description || '',
+          jobLocation: job.location || 'Remote',
+          employmentType: empType,
+          salaryRange: {
+            min: job.salaryMin,
+            max: job.salaryMax,
+            currency: job.salaryCurrency || 'INR',
+          },
+          skillsRequired: job.skills || [],
+          jobUrl: `/jobs/${job._id}`,
+          platformSource: 'JobLens',
+          applicationDate: app.createdAt || new Date(),
+          status: 'Applied',
+          notes: 'Direct application via JobLens Portal',
+        });
+      } else if (existing.status === 'Saved') {
+        existing.status = 'Applied';
+        existing.applicationDate = app.createdAt || new Date();
+        await existing.save();
+      }
+    }
+  } catch (syncErr) {
+    console.warn('Auto-sync candidate applications to tracker failed:', syncErr);
+  }
+};
 
 // ─── GET /api/jobs/:id ─────────────────────────────────────────────────────────
 export const getJobById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -27,6 +110,8 @@ export const getJobById = async (req: Request, res: Response, next: NextFunction
 export const getJobs = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = getUserId(req);
+    await syncCandidateApplicationsToTracker(userId);
+
     const { search, status, platform, location, sort } = req.query as Record<string, string>;
 
     const filter: Record<string, unknown> = { userId };
@@ -57,6 +142,7 @@ export const getJobs = async (req: Request, res: Response, next: NextFunction): 
 export const getStats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = getUserId(req);
+    await syncCandidateApplicationsToTracker(userId);
 
     const pipeline = [
       { $match: { userId: new mongoose.Types.ObjectId(userId.toString()) } },

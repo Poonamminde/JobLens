@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
 import {
   fetchMyJobPosts,
@@ -224,6 +225,7 @@ export const RecruiterJobManager: React.FC = () => {
   const activeJobsCount = jobs.filter((j) => j.status === 'active').length;
   const draftJobsCount = jobs.filter((j) => j.status === 'draft').length;
   const closedJobsCount = jobs.filter((j) => j.status === 'closed').length;
+  const totalApplicantsCount = jobs.reduce((sum, j) => sum + (j.applicantCount || 0), 0);
 
   const filteredJobs = jobs.filter((job) => {
     if (statusFilter !== 'all' && job.status !== statusFilter) return false;
@@ -272,7 +274,21 @@ export const RecruiterJobManager: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+            <Link
+              to="/recruiter/applications"
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition-all cursor-pointer shadow-md"
+              title="Review candidate applications on dedicated page"
+            >
+              <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+              </svg>
+              <span>All Applications</span>
+              <span className="px-1.5 py-0.2 rounded-full bg-indigo-500 text-white text-[0.65rem] font-extrabold">
+                {totalApplicantsCount}
+              </span>
+            </Link>
+
             <button
               type="button"
               onClick={() => void loadJobs()}

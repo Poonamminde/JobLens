@@ -1,28 +1,146 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
+import { useParams, useSearchParams, Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import { fetchExploreJobPostById, type JobPost, type CompanySummary } from '../api/jobPostApi';
+import { useAuth } from '../hooks/useAuth';
+import {
+  fetchExploreJobPostById,
+  fetchApplicationStatus,
+  withdrawJobApplication,
+  type JobPost,
+  type CompanySummary,
+  type CandidateApplication,
+  type CandidateApplicationStatus,
+} from '../api/jobPostApi';
+import ApplyJobModal from '../components/jobs/ApplyJobModal';
+
+const STATUS_CONFIG: Record<
+  CandidateApplicationStatus,
+  { label: string; badge: string }
+> = {
+  pending: {
+    label: 'Pending Review',
+    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  },
+  reviewed: {
+    label: 'Reviewed',
+    badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+  },
+  shortlisted: {
+    label: 'Shortlisted',
+    badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+  },
+  accepted: {
+    label: 'Offer Accepted',
+    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  },
+  rejected: {
+    label: 'Not Selected',
+    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  },
+};
 
 export default function JobPostDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
 
   const [job, setJob] = useState<JobPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Candidate application status state
+  const [hasApplied, setHasApplied] = useState(false);
+  const [application, setApplication] = useState<CandidateApplication | null>(null);
+  const [checkingApp, setCheckingApp] = useState(false);
+  const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+  const [applyFeedback, setApplyFeedback] = useState<string | null>(null);
+  const [withdrawing, setWithdrawing] = useState(false);
+
+  const handleWithdraw = async () => {
+    if (!job?._id) return;
+    const confirmWithdraw = window.confirm(
+      'Are you sure you want to withdraw your application? This will cancel your consideration for this role.'
+    );
+    if (!confirmWithdraw) return;
+
+    try {
+      setWithdrawing(true);
+      await withdrawJobApplication(job._id);
+      setHasApplied(false);
+      setApplication(null);
+      setJob((prev) => (prev ? { ...prev, hasApplied: false, userApplication: null } : prev));
+      setApplyFeedback('✓ Your application has been withdrawn.');
+      setTimeout(() => setApplyFeedback(null), 5000);
+    } catch (err) {
+      console.error('Failed to withdraw application:', err);
+      alert(err instanceof Error ? err.message : 'Failed to withdraw application');
+    } finally {
+      setWithdrawing(false);
+    }
+  };
+
+  const loadApplicationStatus = useCallback(
+    async (jobId: string) => {
+      if (user?.role === 'recruiter') {
+        setHasApplied(false);
+        setApplication(null);
+        return;
+      }
+
+      try {
+        setCheckingApp(true);
+        const res = await fetchApplicationStatus(jobId);
+        if (res.hasApplied) {
+          setHasApplied(true);
+          setApplication(res.application || null);
+        }
+      } catch (err) {
+        console.error('Failed to check application status:', err);
+      } finally {
+        setCheckingApp(false);
+      }
+    },
+    [user?.role]
+  );
+
   useEffect(() => {
     if (!id) return;
     setLoading(true);
     setError(null);
     fetchExploreJobPostById(id)
-      .then(setJob)
+      .then((data) => {
+        setJob(data);
+        if (data?.hasApplied) {
+          setHasApplied(true);
+          if (data.userApplication) {
+            setApplication(data.userApplication as CandidateApplication);
+          }
+        }
+        if (data?._id) {
+          void loadApplicationStatus(data._id);
+        }
+      })
       .catch((err) => {
         console.error('Failed to load job post details:', err);
         setError(err instanceof Error ? err.message : 'Job post not found or no longer active');
       })
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, loadApplicationStatus]);
+
+  const isApplied = Boolean(hasApplied || job?.hasApplied || application);
+
+  // Check URL query param to auto-open apply modal if requested (e.g. ?apply=true)
+  useEffect(() => {
+    if (searchParams.get('apply') === 'true' && !isApplied && !loading && job) {
+      if (!isAuthenticated) {
+        navigate(`/login?redirect=/jobs/${job._id}`);
+      } else if (user?.role !== 'recruiter') {
+        setIsApplyModalOpen(true);
+      }
+    }
+  }, [searchParams, isApplied, loading, job, isAuthenticated, user?.role, navigate]);
 
   const handleCopyLink = async () => {
     try {
@@ -32,6 +150,23 @@ export default function JobPostDetailPage() {
     } catch {
       // ignore clipboard error
     }
+  };
+
+  const handleApplyClick = () => {
+    if (!isAuthenticated) {
+      navigate(`/login?redirect=/jobs/${job?._id || id}`);
+    } else {
+      setIsApplyModalOpen(true);
+    }
+  };
+
+  const handleApplySuccess = () => {
+    setHasApplied(true);
+    setApplyFeedback('🎉 Your application has been successfully submitted to the recruiter!');
+    if (id) {
+      void loadApplicationStatus(id);
+    }
+    setTimeout(() => setApplyFeedback(null), 8000);
   };
 
   const company =
@@ -68,6 +203,10 @@ export default function JobPostDetailPage() {
         day: 'numeric',
         year: 'numeric',
       })
+    : null;
+
+  const appStatusConfig = application
+    ? STATUS_CONFIG[application.status] || STATUS_CONFIG.pending
     : null;
 
   return (
@@ -118,6 +257,25 @@ export default function JobPostDetailPage() {
 
       {/* Main Content Area */}
       <main className="max-w-[1160px] mx-auto px-6 py-8 relative z-10 space-y-6">
+        {/* Success Feedback Banner */}
+        {applyFeedback && (
+          <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs font-semibold flex items-center justify-between gap-3 shadow-lg shadow-emerald-500/10 animate-fadeIn">
+            <div className="flex items-center gap-2.5">
+              <svg className="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              <span>{applyFeedback}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setApplyFeedback(null)}
+              className="text-slate-400 hover:text-white font-bold cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {loading ? (
           /* Loading Skeleton */
           <div className="space-y-6 animate-pulse">
@@ -215,6 +373,14 @@ export default function JobPostDetailPage() {
 
                     {/* Metadata Badges */}
                     <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                      {isApplied && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm animate-pulse">
+                          <svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                          <span>Applied</span>
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
                         💼 {job.workplaceType}
                       </span>
@@ -239,12 +405,35 @@ export default function JobPostDetailPage() {
                   </div>
                 </div>
 
-                {/* Right Action: Share Link & Website */}
+                {/* Right Action: Apply Now, Share & Website */}
                 <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-3 shrink-0 pt-4 sm:pt-0 border-t sm:border-t-0 border-white/[0.08]">
                   {postedDate && (
                     <span className="text-xs text-slate-400">
                       Posted: <strong>{postedDate}</strong>
                     </span>
+                  )}
+
+                  {/* Apply Action in Hero */}
+                  {user?.role !== 'recruiter' && (
+                    isApplied ? (
+                      <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 shadow-md">
+                        <svg className="w-4 h-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>✓ Applied</span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleApplyClick}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 transition-all cursor-pointer transform hover:-translate-y-0.5 active:scale-95"
+                      >
+                        <span>Apply Now</span>
+                        <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                    )
                   )}
 
                   <div className="flex items-center gap-2">
@@ -281,7 +470,7 @@ export default function JobPostDetailPage() {
 
             {/* Main Content Grid: 2 Columns */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Left Column (2 cols): Overview, Description, Notice */}
+              {/* Left Column (2 cols): Overview, Description, Skills, Call to Action */}
               <div className="lg:col-span-2 space-y-6">
                 {/* Job Description Card */}
                 <div
@@ -336,10 +525,166 @@ export default function JobPostDetailPage() {
                     </div>
                   </div>
                 )}
+
+                {/* Bottom Call to Action Card */}
+                {user?.role !== 'recruiter' && (
+                  <div
+                    className={`rounded-3xl p-6 sm:p-8 border ${
+                      isApplied
+                        ? 'border-emerald-500/30 bg-emerald-950/20'
+                        : 'border-indigo-500/30 bg-indigo-950/20'
+                    } flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+                  >
+                    <div>
+                      <h3 className="text-base font-bold text-white mb-1">
+                        {isApplied ? '✓ Application Active' : `Ready to Join ${companyName}?`}
+                      </h3>
+                      <p className="text-xs text-slate-300 leading-relaxed max-w-md">
+                        {isApplied
+                          ? `You applied for this role on ${
+                              application?.createdAt
+                                ? new Date(application.createdAt).toLocaleDateString()
+                                : 'recently'
+                            }. The recruiting team will contact you directly.`
+                          : `Submit your application now to get your profile and resume in front of the hiring team.`}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0">
+                      {isApplied ? (
+                        <Link
+                          to="/tracker"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all cursor-pointer"
+                        >
+                          <span>Open in Job Tracker</span>
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                          </svg>
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleApplyClick}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all cursor-pointer shadow-lg shadow-indigo-600/30"
+                        >
+                          <span>Apply for this Position</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Right Column (1 col): Role Summary & Company Info */}
+              {/* Right Column (1 col): Application Action/Status, Position Summary & Company Info */}
               <div className="space-y-6">
+                {/* Application Status / Action Card for Candidates */}
+                {user?.role !== 'recruiter' && (
+                  <div
+                    className={`rounded-3xl p-6 border transition-all ${
+                      isApplied
+                        ? 'border-emerald-500/35 bg-slate-900/90 shadow-lg shadow-emerald-500/5'
+                        : 'border-indigo-500/30 bg-gradient-to-br from-indigo-950/40 via-slate-900/80 to-purple-950/30 shadow-lg shadow-indigo-500/5'
+                    }`}
+                  >
+                    {checkingApp && !isApplied ? (
+                      <div className="py-4 text-center text-xs text-slate-400">
+                        Checking application status…
+                      </div>
+                    ) : isApplied ? (
+                      <div className="space-y-3.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            Application Submitted
+                          </span>
+                          {appStatusConfig ? (
+                            <span
+                              className={`text-[0.68rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${appStatusConfig.badge}`}
+                            >
+                              {appStatusConfig.label}
+                            </span>
+                          ) : (
+                            <span className="text-[0.68rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+                              Applied
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-slate-300 leading-relaxed">
+                          Your profile has been delivered to <strong>{companyName}</strong>. You will receive updates via email.
+                        </p>
+
+                        <div className="space-y-2 text-xs pt-1 border-t border-white/[0.06]">
+                          <div className="flex items-center justify-between text-slate-400">
+                            <span>Status:</span>
+                            <span className="font-semibold text-emerald-300">
+                              {appStatusConfig?.label || 'Applied'}
+                            </span>
+                          </div>
+                          {application?.createdAt && (
+                            <div className="flex items-center justify-between text-slate-400">
+                              <span>Date Submitted:</span>
+                              <span className="font-semibold text-slate-200">
+                                {new Date(application.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                          <Link
+                            to="/tracker"
+                            className="block text-center w-full py-2.5 rounded-xl text-xs font-bold text-emerald-300 hover:text-white bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all cursor-pointer shadow-sm"
+                          >
+                            View in Application Tracker →
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={handleWithdraw}
+                            disabled={withdrawing}
+                            className="text-[0.72rem] text-slate-400 hover:text-rose-400 transition-colors py-1 cursor-pointer disabled:opacity-50 text-center"
+                          >
+                            {withdrawing ? 'Withdrawing application…' : 'Withdraw application'}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3.5">
+                        <div className="space-y-1">
+                          <h3 className="text-base font-bold text-white">
+                            Ready to Apply?
+                          </h3>
+                          <p className="text-xs text-slate-300 leading-relaxed">
+                            Submit your contact details and resume directly to the recruiting team at {companyName}.
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handleApplyClick}
+                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-md shadow-indigo-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                        >
+                          <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
+                          </svg>
+                          <span>{isAuthenticated ? 'Apply Now' : 'Sign In to Apply'}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Recruiter Notice Card if recruiter is viewing */}
+                {user?.role === 'recruiter' && (
+                  <div className="rounded-3xl p-5 border border-purple-500/30 bg-purple-950/20 text-xs text-purple-200">
+                    <p className="font-bold mb-1">Recruiter Preview Mode</p>
+                    <p className="text-slate-400">
+                      You are logged in with a recruiter account. Candidates see an interactive application form here.
+                    </p>
+                  </div>
+                )}
+
                 {/* Role Highlights Summary Card */}
                 <div
                   className="rounded-3xl p-6 border border-white/[0.08] space-y-4"
@@ -459,10 +804,17 @@ export default function JobPostDetailPage() {
                 )}
               </div>
             </div>
+
+            {/* Apply Modal */}
+            <ApplyJobModal
+              isOpen={isApplyModalOpen}
+              onClose={() => setIsApplyModalOpen(false)}
+              job={job}
+              onSuccess={handleApplySuccess}
+            />
           </>
         )}
       </main>
     </div>
   );
 }
-

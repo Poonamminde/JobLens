@@ -196,7 +196,17 @@ export default function JobTrackerPage() {
         </div>
 
         {/* Stats */}
-        <StatsBar stats={stats} loading={loadingStats} />
+        <StatsBar
+          stats={stats}
+          loading={loadingStats}
+          activeStatus={filters.status ?? ''}
+          onSelectStatus={(status) =>
+            setFilters((prev) => ({
+              ...prev,
+              status: prev.status === status ? undefined : status || undefined,
+            }))
+          }
+        />
 
         {/* Filters */}
         <FilterBar filters={filters} onChange={setFilters} />

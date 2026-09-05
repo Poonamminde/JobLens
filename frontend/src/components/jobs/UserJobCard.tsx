@@ -1,16 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import type { JobPost, CompanySummary } from '../../api/jobPostApi';
 
 interface UserJobCardProps {
   job: JobPost;
   layout?: 'list' | 'grid';
+  hasApplied?: boolean;
 }
 
 export const UserJobCard: React.FC<UserJobCardProps> = ({
   job,
   layout = 'list',
+  hasApplied,
 }) => {
+  const { user } = useAuth();
+  const isRecruiter = user?.role === 'recruiter';
+  const isApplied = hasApplied !== undefined ? hasApplied : Boolean(job.hasApplied);
   const company =
     typeof job.companyId === 'object' && job.companyId !== null
       ? (job.companyId as CompanySummary)
@@ -214,19 +220,41 @@ export const UserJobCard: React.FC<UserJobCardProps> = ({
               </span>
             )}
 
-            <Link
-              to={`/jobs/${job._id}`}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all cursor-pointer whitespace-nowrap group/btn"
-            >
-              <span>View Details</span>
-              <svg className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fillRule="evenodd"
-                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                to={`/jobs/${job._id}`}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all cursor-pointer whitespace-nowrap"
+              >
+                Details
+              </Link>
+              {isApplied ? (
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 whitespace-nowrap"
+                  title="You have already applied for this position"
+                >
+                  <svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  <span>Applied</span>
+                </span>
+              ) : (
+                !isRecruiter && (
+                  <Link
+                    to={`/jobs/${job._id}?apply=true`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/25 hover:shadow-indigo-600/40 transition-all cursor-pointer whitespace-nowrap group/btn"
+                  >
+                    <span>Apply</span>
+                    <svg className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" viewBox="0 0 20 20" fill="currentColor">
+                      <path
+                        fillRule="evenodd"
+                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </Link>
+                )
+              )}
+            </div>
           </div>
         </div>
       </div>

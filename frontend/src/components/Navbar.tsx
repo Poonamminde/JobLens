@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import NotificationBell from './NotificationBell';
 
 export interface BreadcrumbItem {
   label: string;
@@ -113,6 +114,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Right: Custom Children/Actions + Profile + Sign Out */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {children}
+
+        {user && <NotificationBell />}
 
         {showProfile && (
           <Link

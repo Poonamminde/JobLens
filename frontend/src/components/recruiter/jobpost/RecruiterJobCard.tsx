@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import type { JobPost } from '../../../api/jobPostApi';
 
 interface RecruiterJobCardProps {
@@ -55,6 +56,16 @@ export const RecruiterJobCard: React.FC<RecruiterJobCardProps> = ({
             >
               {job.status}
             </span>
+
+            {/* Applicant Count Pill */}
+            <Link
+              to={`/recruiter/applications?jobPostId=${job._id}`}
+              className="inline-flex items-center gap-1 text-[0.68rem] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition-all cursor-pointer"
+              title="View candidate applications for this position"
+            >
+              <span>👥</span>
+              <span>{job.applicantCount || 0} {job.applicantCount === 1 ? 'Applicant' : 'Applicants'}</span>
+            </Link>
           </div>
 
           {/* Metadata Pills */}
@@ -97,7 +108,18 @@ export const RecruiterJobCard: React.FC<RecruiterJobCardProps> = ({
         </div>
 
         {/* Right Action Buttons */}
-        <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto pt-2 lg:pt-0">
+        <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto pt-2 lg:pt-0 flex-wrap">
+          <Link
+            to={`/recruiter/applications?jobPostId=${job._id}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition-all cursor-pointer shadow-sm"
+            title="View candidate applications on dedicated page"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+            </svg>
+            <span>Applicants ({job.applicantCount || 0})</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => onToggleExpand(job._id)}

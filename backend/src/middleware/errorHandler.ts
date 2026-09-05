@@ -45,8 +45,13 @@ const errorHandler = (
   // MongoDB duplicate key error
   if ((err as NodeJS.ErrnoException & { code?: number }).code === 11000) {
     statusCode = 409;
-    const field = Object.keys((err as { keyValue?: Record<string, unknown> }).keyValue ?? {})[0] ?? 'field';
-    message = `An account with that ${field} already exists`;
+    const keyVal = (err as { keyValue?: Record<string, unknown> }).keyValue ?? {};
+    if ('jobPostId' in keyVal || 'candidateId' in keyVal) {
+      message = 'You have already applied for this position';
+    } else {
+      const field = Object.keys(keyVal)[0] ?? 'field';
+      message = `An account with that ${field} already exists`;
+    }
   }
 
   const isDev = process.env['NODE_ENV'] === 'development';

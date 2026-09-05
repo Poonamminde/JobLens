@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage';
 import CompanyProfilePage from './pages/CompanyProfilePage';
 import JobPostsPage from './pages/JobPostsPage';
 import JobPostDetailPage from './pages/JobPostDetailPage';
+import RecruiterApplicationsPage from './pages/RecruiterApplicationsPage';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           {/* Job Seeker (User) only routes */}
           <Route element={<ProtectedRoute allowedRoles={['user']} />}>
             <Route path="/tracker" element={<JobTrackerPage />} />
+            <Route path="/job-tracker" element={<Navigate to="/tracker" replace />} />
             <Route path="/tracker/:id" element={<JobDetailPage />} />
             <Route path="/resume-builder" element={<ResumeBuilderPage />} />
           </Route>
@@ -36,6 +38,12 @@ function App() {
             <Route path="/ats" element={<AtsScorePage />} />
             <Route path="/jobs" element={<JobPostsPage />} />
             <Route path="/jobs/:id" element={<JobPostDetailPage />} />
+          </Route>
+
+          {/* Recruiter & Company Admin routes */}
+          <Route element={<ProtectedRoute allowedRoles={['recruiter', 'company_admin']} />}>
+            <Route path="/recruiter/applications" element={<RecruiterApplicationsPage />} />
+            <Route path="/recruiter/jobs/:jobId/applications" element={<RecruiterApplicationsPage />} />
           </Route>
 
           {/* Company Admin routes */}

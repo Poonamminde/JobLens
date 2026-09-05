@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
 import JobPost from '../models/JobPost.js';
 import Company from '../models/Company.js';
+import CandidateApplication from '../models/CandidateApplication.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 function getRecruiterUser(req: Request) {
@@ -154,10 +155,25 @@ export const getCompanyJobPosts = async (
       .sort({ createdAt: -1 })
       .lean();
 
+    const jobIds = jobs.map((j) => j._id);
+    const appCounts = await CandidateApplication.aggregate([
+      { $match: { jobPostId: { $in: jobIds } } },
+      { $group: { _id: '$jobPostId', count: { $sum: 1 } } },
+    ]);
+    const countsMap = new Map<string, number>();
+    appCounts.forEach((ac) => {
+      countsMap.set(String(ac._id), ac.count);
+    });
+
+    const jobsWithCounts = jobs.map((j) => ({
+      ...j,
+      applicantCount: countsMap.get(String(j._id)) || 0,
+    }));
+
     res.status(200).json({
       success: true,
-      count: jobs.length,
-      data: jobs,
+      count: jobsWithCounts.length,
+      data: jobsWithCounts,
     });
   } catch (err) {
     next(err);
@@ -191,9 +207,26 @@ export const getJobPostById = async (
 
     // Active job posts are visible to all authenticated users
     if (job.status === 'active') {
+      let hasApplied = false;
+      let userApplication = null;
+      if (req.user && req.user._id) {
+        const app = await CandidateApplication.findOne({
+          jobPostId: job._id,
+          userId: req.user._id,
+        })
+          .select('_id status createdAt updatedAt')
+          .lean();
+        hasApplied = Boolean(app);
+        userApplication = app || null;
+      }
+
       res.status(200).json({
         success: true,
-        data: job,
+        data: {
+          ...job,
+          hasApplied,
+          userApplication,
+        },
       });
       return;
     }
@@ -395,10 +428,30 @@ export const getPublicJobPosts = async (
       .sort({ createdAt: -1 })
       .lean();
 
+    // Check which jobs the current authenticated user has already applied for
+    const jobIds = jobs.map((j) => j._id);
+    let appliedJobIds = new Set<string>();
+
+    if (req.user && req.user._id) {
+      const myApplications = await CandidateApplication.find({
+        userId: req.user._id,
+        jobPostId: { $in: jobIds },
+      })
+        .select('jobPostId')
+        .lean();
+
+      appliedJobIds = new Set(myApplications.map((app) => String(app.jobPostId)));
+    }
+
+    const jobsWithApplied = jobs.map((j) => ({
+      ...j,
+      hasApplied: appliedJobIds.has(String(j._id)),
+    }));
+
     res.status(200).json({
       success: true,
-      count: jobs.length,
-      data: jobs,
+      count: jobsWithApplied.length,
+      data: jobsWithApplied,
     });
   } catch (err) {
     next(err);
@@ -430,9 +483,26 @@ export const getPublicJobPostById = async (
       return;
     }
 
+    let hasApplied = false;
+    let userApplication = null;
+    if (req.user && req.user._id) {
+      const app = await CandidateApplication.findOne({
+        jobPostId: job._id,
+        userId: req.user._id,
+      })
+        .select('_id status createdAt updatedAt')
+        .lean();
+      hasApplied = Boolean(app);
+      userApplication = app || null;
+    }
+
     res.status(200).json({
       success: true,
-      data: job,
+      data: {
+        ...job,
+        hasApplied,
+        userApplication,
+      },
     });
   } catch (err) {
     next(err);

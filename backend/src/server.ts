@@ -10,6 +10,7 @@ import resumeRoutes from './routes/resumeRoutes.js';
 import userProfileRoutes from './routes/userProfileRoutes.js';
 import companyRoutes from './routes/companyRoutes.js';
 import jobPostRoutes from './routes/jobPostRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
@@ -40,6 +41,7 @@ app.use('/api/job-posts', jobPostRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/ats', atsRoutes);
 app.use('/api/resumes', resumeRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {
