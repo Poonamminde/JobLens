@@ -24,23 +24,23 @@ router.use(protect);
 
 // ─── Application Submissions Routes (Declared before generic /:id) ────────────
 router.get('/applications/my', getMyJobApplications);
-router.get('/applications/recruiter', authorize('recruiter'), getAllRecruiterApplications);
-router.patch('/applications/:applicationId/status', authorize('recruiter'), updateApplicationStatus);
+router.get('/applications/recruiter', authorize('recruiter', 'company_admin'), getAllRecruiterApplications);
+router.patch('/applications/:applicationId/status', authorize('recruiter', 'company_admin'), updateApplicationStatus);
 
 // ─── Job Post CRUD Routes ─────────────────────────────────────────────────────
 router.route('/')
   .get(getJobPosts)
-  .post(authorize('recruiter'), createJobPost);
+  .post(authorize('recruiter', 'company_admin'), createJobPost);
 
 router.route('/:id')
   .get(getJobPostById)
-  .put(authorize('recruiter'), updateJobPost)
-  .delete(authorize('recruiter'), deleteJobPost);
+  .put(authorize('recruiter', 'company_admin'), updateJobPost)
+  .delete(authorize('recruiter', 'company_admin'), deleteJobPost);
 
 // ─── Per-Job Applications Routes ─────────────────────────────────────────────
 router.post('/:id/apply', applyToJobPost);
 router.delete('/:id/apply', withdrawJobApplication);
 router.get('/:id/application-status', checkApplicationStatus);
-router.get('/:id/applications', authorize('recruiter'), getJobPostApplications);
+router.get('/:id/applications', authorize('recruiter', 'company_admin'), getJobPostApplications);
 
 export default router;

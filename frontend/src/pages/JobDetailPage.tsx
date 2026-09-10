@@ -22,9 +22,8 @@ function formatSalary(job: JobApplication) {
 // ── Section wrapper ────────────────────────────────────────────────────────────
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl p-5"
-      style={{ background: 'rgba(13,17,23,0.85)', border: '1px solid rgba(255,255,255,0.07)' }}>
-      <h2 className="text-[0.72rem] font-semibold text-slate-500 uppercase tracking-widest mb-3">{title}</h2>
+    <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 sm:p-5 shadow-xl shadow-black/10">
+      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400 mb-3">{title}</h2>
       {children}
     </div>
   );
@@ -33,8 +32,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 // ── Meta pill ─────────────────────────────────────────────────────────────────
 function Pill({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-slate-300 bg-white/[0.05] border border-white/[0.07]">
-      <span className="text-slate-500">{icon}</span>
+    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-slate-300 border border-slate-700 bg-slate-950/70">
+      <span className="text-slate-400">{icon}</span>
       {label}
     </span>
   );
@@ -139,43 +138,26 @@ export default function JobDetailPage() {
       <div className="absolute w-[400px] h-[400px] rounded-full pointer-events-none blur-[80px] animate-orb-1 opacity-15"
         style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.3), transparent 70%)', top: '-80px', left: '-80px' }} />
 
-      {/* Navbar */}
-      <nav
-        className="sticky top-0 z-40 flex items-center gap-3 px-6 py-3.5"
-        style={{
-          background: 'rgba(3,7,18,0.85)',
-          borderBottom: '1px solid rgba(255,255,255,0.07)',
-          backdropFilter: 'blur(20px)',
-        }}
-      >
-        <Link to="/tracker" className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-200 transition-colors group">
+      {/* Content */}
+      <main className="max-w-[850px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
+        <Link
+          to="/tracker"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors group mb-1"
+        >
           <svg className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
           </svg>
-          Job Tracker
+          Back to Job Tracker
         </Link>
-        <span className="text-slate-600 text-sm">/</span>
-        <span className="text-slate-300 text-sm font-medium truncate max-w-[240px]">{job.jobTitle}</span>
-      </nav>
-
-      {/* Content */}
-      <main className="max-w-[900px] mx-auto px-6 py-8 space-y-5">
         {/* ── Hero header ──────────────────────────────────────────────────── */}
-        <div
-          className="rounded-2xl p-6"
-          style={{
-            background: 'rgba(13,17,23,0.85)',
-            border: '1px solid rgba(255,255,255,0.07)',
-            backdropFilter: 'blur(16px)',
-          }}
-        >
+        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-2xl shadow-black/20">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             {/* Title + company */}
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight leading-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug">
                 {job.jobTitle}
               </h1>
-              <p className="text-base text-slate-400 mt-1 font-medium">{job.companyName}</p>
+              <p className="text-xs sm:text-sm text-slate-400 mt-0.5 font-medium">{job.companyName}</p>
             </div>
 
             {/* Actions */}
@@ -185,7 +167,7 @@ export default function JobDetailPage() {
                   href={job.jobUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm text-slate-300 border border-white/[0.1] hover:border-indigo-500/40 hover:text-indigo-300 hover:bg-indigo-500/5 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-950/70 text-xs font-medium text-slate-200 hover:bg-slate-900 hover:border-slate-600 transition-all"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z" />
@@ -196,7 +178,7 @@ export default function JobDetailPage() {
               )}
               <button
                 onClick={() => setEditOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm text-slate-300 border border-white/[0.1] hover:border-indigo-500/40 hover:text-indigo-300 hover:bg-indigo-500/5 transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-950/70 text-xs font-medium text-slate-200 hover:bg-slate-900 hover:border-slate-600 transition-all cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
@@ -205,7 +187,7 @@ export default function JobDetailPage() {
               </button>
               <button
                 onClick={() => setDeleteOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm text-red-400 border border-red-500/20 hover:border-red-500/40 hover:bg-red-500/5 transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-900/50 bg-rose-950/40 text-xs font-medium text-rose-300 hover:bg-rose-900/40 transition-all cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
@@ -216,7 +198,7 @@ export default function JobDetailPage() {
           </div>
 
           {/* Meta pills row */}
-          <div className="flex flex-wrap gap-2 mt-5">
+          <div className="flex flex-wrap gap-1.5 mt-3">
             <Pill
               icon={<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg>}
               label={job.jobLocation}
@@ -244,12 +226,12 @@ export default function JobDetailPage() {
           </div>
 
           {/* Status row */}
-          <div className="flex items-center gap-3 mt-5 pt-5 border-t border-white/[0.06]">
+          <div className="flex items-center gap-2.5 mt-3 pt-3 border-t border-slate-800">
             <span className="text-xs text-slate-500 font-medium">Status</span>
             <div className="relative">
               <button
                 onClick={() => setStatusOpen((v) => !v)}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold cursor-pointer ${style.bg} ${style.text}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${style.bg} ${style.text}`}
               >
                 <span className={`w-2 h-2 rounded-full ${style.dot}`} />
                 {job.status}
@@ -262,8 +244,7 @@ export default function JobDetailPage() {
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setStatusOpen(false)} />
                   <div
-                    className="absolute top-full left-0 mt-2 z-20 rounded-xl overflow-hidden shadow-2xl"
-                    style={{ background: 'rgba(12,16,26,0.98)', border: '1px solid rgba(255,255,255,0.1)', minWidth: '200px' }}
+                    className="absolute top-full left-0 mt-2 z-20 rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-950/95 min-w-[200px]"
                   >
                     {STATUSES.map((s) => {
                       const st = STATUS_STYLES[s];
@@ -294,22 +275,22 @@ export default function JobDetailPage() {
         </div>
 
         {/* ── Two-column grid ────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
 
           {/* Left — wider column */}
-          <div className="lg:col-span-2 space-y-5">
+          <div className="lg:col-span-2 space-y-3.5">
 
             {/* Job Description */}
             {job.jobDescription && (
               <Section title="Job Description">
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{job.jobDescription}</p>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{job.jobDescription}</p>
               </Section>
             )}
 
             {/* Notes */}
             {job.notes ? (
               <Section title="Notes & Interview Feedback">
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{job.notes}</p>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{job.notes}</p>
               </Section>
             ) : (
               <div
@@ -325,7 +306,7 @@ export default function JobDetailPage() {
           </div>
 
           {/* Right — sidebar */}
-          <div className="space-y-5">
+          <div className="space-y-3.5">
 
             {/* Skills */}
             {job.skillsRequired.length > 0 && (
@@ -334,7 +315,7 @@ export default function JobDetailPage() {
                   {job.skillsRequired.map((sk) => (
                     <span
                       key={sk}
-                      className="px-2.5 py-1 rounded-lg text-[0.75rem] font-medium text-slate-200 bg-white/[0.06] border border-white/[0.08]"
+                      className="rounded-full border border-slate-700 bg-slate-950/80 px-3 py-1 text-xs text-slate-200"
                     >
                       {sk}
                     </span>

@@ -1,6 +1,4 @@
 import { useState, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
 import { analyzeResume } from '../api/atsApi';
 import type { AtsReport } from '../types/ats';
 
@@ -87,7 +85,6 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
 }
 
 export default function AtsScorePage() {
-  const { user } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [jd, setJd] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -97,10 +94,6 @@ export default function AtsScorePage() {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  const initials = user?.name
-    ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-    : '?';
 
   const acceptFile = useCallback((f: File) => {
     const ok = ['application/pdf', 'application/msword',
@@ -173,49 +166,28 @@ export default function AtsScorePage() {
       <div className="absolute w-[300px] h-[300px] rounded-full pointer-events-none blur-[80px] animate-orb-2 opacity-10"
         style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.3), transparent 70%)', bottom: '-60px', right: '-60px' }} />
 
-      {/* Navbar */}
-      <nav className="sticky top-0 z-40 flex items-center gap-3 px-6 py-3.5"
-        style={{ background: 'rgba(3,7,18,0.85)', borderBottom: '1px solid rgba(255,255,255,0.07)', backdropFilter: 'blur(20px)' }}>
-        <Link to="/dashboard" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-          <div className="w-7 h-7 shrink-0">
-            <svg viewBox="0 0 40 40" fill="none">
-              <circle cx="20" cy="20" r="18" stroke="url(#gats)" strokeWidth="2.5" />
-              <path d="M13 20 L18 25 L27 15" stroke="url(#gats)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              <defs><linearGradient id="gats" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stopColor="#818cf8" /><stop offset="1" stopColor="#a78bfa" /></linearGradient></defs>
-            </svg>
-          </div>
-          <span className="text-base font-bold tracking-tight brand-gradient-text">JobLens</span>
-        </Link>
-        <span className="text-slate-600 text-sm">/</span>
-        <span className="text-slate-300 text-sm font-medium">ATS Score</span>
-        <div className="ml-auto flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #a78bfa)' }}>
-            {initials}
-          </div>
-        </div>
-      </nav>
 
-      <main className="max-w-[1000px] mx-auto px-6 py-8 relative z-10 space-y-6">
+
+      <main className="max-w-[1000px] mx-auto px-4 sm:px-6 py-4 sm:py-5 relative z-10 space-y-4">
         {/* Header */}
-        <div className="text-center space-y-2 pb-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-indigo-300 mb-3"
+        <div className="text-center space-y-1 pb-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[0.68rem] font-semibold text-indigo-300 mb-1"
             style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)' }}>
-            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+            <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
             </svg>
             Powered by Gemini AI
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-100 tracking-tight">ATS Resume Score</h1>
-          <p className="text-slate-400 text-sm max-w-xl mx-auto">
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">ATS Resume Score</h1>
+          <p className="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto mt-0.5 leading-relaxed">
             Upload your resume and paste a job description. Gemini AI will analyze compatibility, surface keyword gaps, and generate an optimized summary.
           </p>
         </div>
 
         {/* Input area */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {/* Resume upload */}
-          <div className="rounded-2xl p-5 space-y-3" style={{ background: 'rgba(13,17,23,0.85)', border: '1px solid rgba(255,255,255,0.07)' }}>
+          <div className="rounded-xl p-4 sm:p-5 space-y-3" style={{ background: 'rgba(13,17,23,0.85)', border: '1px solid rgba(255,255,255,0.07)' }}>
             <h2 className="text-sm font-semibold text-slate-300 flex items-center gap-2">
               <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
@@ -225,9 +197,9 @@ export default function AtsScorePage() {
 
             {file ? (
               /* File selected state */
-              <div className="flex items-center gap-3 p-4 rounded-xl" style={{ background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.2)' }}>
-                <div className="w-10 h-10 rounded-lg bg-indigo-500/15 flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
+              <div className="flex items-center gap-3 p-3.5 rounded-xl" style={{ background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.2)' }}>
+                <div className="w-9 h-9 rounded-lg bg-indigo-500/15 flex items-center justify-center shrink-0">
+                  <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
                   </svg>
                 </div>
@@ -249,23 +221,23 @@ export default function AtsScorePage() {
                 onDragLeave={() => setDragging(false)}
                 onDrop={onDrop}
                 onClick={() => fileRef.current?.click()}
-                className="flex flex-col items-center justify-center gap-3 p-8 rounded-xl cursor-pointer transition-all duration-200"
+                className="flex flex-col items-center justify-center gap-2.5 p-6 rounded-xl cursor-pointer transition-all duration-200"
                 style={{
                   border: `2px dashed ${dragging ? 'rgba(99,102,241,0.6)' : 'rgba(255,255,255,0.1)'}`,
                   background: dragging ? 'rgba(99,102,241,0.05)' : 'transparent',
                 }}
               >
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center"
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center"
                   style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)' }}>
-                  <svg className="w-6 h-6 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <svg className="w-5 h-5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                   </svg>
                 </div>
                 <div className="text-center">
-                  <p className="text-sm font-medium text-slate-300">Drop your resume here</p>
-                  <p className="text-xs text-slate-500 mt-0.5">PDF or DOCX · max 5 MB</p>
+                  <p className="text-xs font-medium text-slate-300">Drop your resume here</p>
+                  <p className="text-[0.68rem] text-slate-500 mt-0.5">PDF or DOCX · max 5 MB</p>
                 </div>
-                <span className="text-xs text-indigo-400 font-medium px-3 py-1.5 rounded-lg"
+                <span className="text-xs text-indigo-400 font-medium px-2.5 py-1 rounded-lg"
                   style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)' }}>
                   Browse Files
                 </span>
@@ -275,8 +247,8 @@ export default function AtsScorePage() {
           </div>
 
           {/* Job Description */}
-          <div className="rounded-2xl p-5 flex flex-col" style={{ background: 'rgba(13,17,23,0.85)', border: '1px solid rgba(255,255,255,0.07)' }}>
-            <div className="flex items-center justify-between mb-3">
+          <div className="rounded-xl p-4 sm:p-5 flex flex-col" style={{ background: 'rgba(13,17,23,0.85)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <div className="flex items-center justify-between mb-2">
               <h2 className="text-sm font-semibold text-slate-300 flex items-center gap-2">
                 <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586L7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clipRule="evenodd" />
@@ -289,7 +261,7 @@ export default function AtsScorePage() {
               value={jd}
               onChange={(e) => setJd(e.target.value)}
               placeholder="Paste the full job description here — include required skills, responsibilities, and qualifications for the best analysis…"
-              className="flex-1 min-h-[220px] w-full text-sm text-slate-200 placeholder-slate-600 bg-transparent outline-none resize-none leading-relaxed"
+              className="flex-1 min-h-[190px] w-full text-xs sm:text-sm text-slate-200 placeholder-slate-600 bg-transparent outline-none resize-none leading-relaxed"
               style={{ fontFamily: 'inherit' }}
             />
           </div>

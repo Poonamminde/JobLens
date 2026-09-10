@@ -64,7 +64,7 @@ const inputNormal = 'border-white/[0.08] focus:border-indigo-400 focus:bg-white/
 const inputError  = 'border-red-500/70 bg-white/[0.06] shadow-[0_0_0_3px_rgba(248,113,113,0.12)]';
 
 export default function RegisterPage() {
-  const { register: registerUser } = useAuth();
+  const { register: registerUser, user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState<UserRole>('user');
   const [companyName, setCompanyName] = useState('');
@@ -75,6 +75,16 @@ export default function RegisterPage() {
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [pwValue, setPwValue] = useState('');
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      if (user.role === 'recruiter' || user.role === 'company_admin') {
+        navigate('/dashboard', { replace: true });
+      } else {
+        navigate('/jobs', { replace: true });
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
 
   useEffect(() => {
     setLoadingCompanies(true);
@@ -110,7 +120,13 @@ export default function RegisterPage() {
         selectedRole === 'recruiter' ? selectedCompanyId : undefined,
         selectedRole === 'company_admin' ? companyName.trim() : undefined
       );
-      navigate(selectedRole === 'company_admin' ? '/company-profile' : '/dashboard');
+      navigate(
+        selectedRole === 'company_admin'
+          ? '/company-profile'
+          : selectedRole === 'recruiter'
+          ? '/dashboard'
+          : '/jobs'
+      );
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Registration failed');
     }

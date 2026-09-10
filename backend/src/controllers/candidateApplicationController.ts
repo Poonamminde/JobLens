@@ -308,16 +308,41 @@ export const getMyJobApplications = async (
   }
 };
 
+async function resolveHiringCompanyId(user: NonNullable<Request['user']>) {
+  if (user.companyId) return user.companyId;
+  if (user.role === 'company_admin') {
+    const company = await Company.findOne({ adminId: user._id }).select('_id').lean();
+    return company?._id ?? null;
+  }
+  return null;
+}
+
+async function canAccessJobApplications(
+  user: NonNullable<Request['user']>,
+  job: { recruiterId?: unknown; companyId?: unknown }
+) {
+  const companyId = await resolveHiringCompanyId(user);
+  const companyIdStr = String(job.companyId || '');
+  if (user.role === 'company_admin') {
+    return Boolean(companyId && companyIdStr === companyId.toString());
+  }
+  const recruiterIdStr = String(job.recruiterId || '');
+  return (
+    recruiterIdStr === user._id.toString() &&
+    (!companyId || companyIdStr === companyId.toString())
+  );
+}
+
 // ─── GET /api/job-posts/:id/applications ─────────────────────────────────────
-// Recruiter fetches all applications for a specific job post they posted
+// Recruiter fetches applications for their job post; company_admin fetches for any company job post
 export const getJobPostApplications = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (!req.user || req.user.role !== 'recruiter') {
-      next(new AppError('Only recruiters can access job applications', 403));
+    if (!req.user || (req.user.role !== 'recruiter' && req.user.role !== 'company_admin')) {
+      next(new AppError('Only recruiters and company admins can access job applications', 403));
       return;
     }
 
@@ -333,14 +358,7 @@ export const getJobPostApplications = async (
       return;
     }
 
-    // Verify recruiter authorization: recruiter owns post or belongs to company
-    const recruiterIdStr = String(job.recruiterId || '');
-    const companyIdStr = String(job.companyId || '');
-
-    if (
-      recruiterIdStr !== req.user._id.toString() &&
-      (!req.user.companyId || companyIdStr !== req.user.companyId.toString())
-    ) {
+    if (!(await canAccessJobApplications(req.user, job))) {
       next(new AppError('You are not authorized to view applications for this job post', 403));
       return;
     }
@@ -364,25 +382,36 @@ export const getJobPostApplications = async (
 };
 
 // ─── GET /api/job-posts/applications/recruiter ───────────────────────────────
-// Recruiter fetches all applications across all their company's job postings
+// Recruiter fetches applications for their own job posts; company_admin fetches across all company job posts
 export const getAllRecruiterApplications = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (!req.user || req.user.role !== 'recruiter') {
-      next(new AppError('Only recruiters can access job applications', 403));
+    if (!req.user || (req.user.role !== 'recruiter' && req.user.role !== 'company_admin')) {
+      next(new AppError('Only recruiters and company admins can access job applications', 403));
       return;
     }
 
-    // Find all job posts belonging to this recruiter or company
-    const jobPostFilter: Record<string, unknown> = {
-      recruiterId: req.user._id,
-    };
-    if (req.user.companyId) {
-      jobPostFilter['companyId'] = req.user.companyId;
+    const companyId = await resolveHiringCompanyId(req.user);
+
+    if (req.user.role === 'company_admin' && !companyId) {
+      res.status(200).json({
+        success: true,
+        count: 0,
+        data: [],
+      });
+      return;
     }
+
+    const jobPostFilter: Record<string, unknown> =
+      req.user.role === 'company_admin'
+        ? { companyId }
+        : {
+            recruiterId: req.user._id,
+            ...(companyId ? { companyId } : {}),
+          };
 
     const recruiterJobs = await JobPost.find(jobPostFilter).select('_id title').lean();
     const jobPostIds = recruiterJobs.map((j) => j._id);
@@ -453,8 +482,8 @@ export const updateApplicationStatus = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (!req.user || req.user.role !== 'recruiter') {
-      next(new AppError('Only recruiters can update application statuses', 403));
+    if (!req.user || (req.user.role !== 'recruiter' && req.user.role !== 'company_admin')) {
+      next(new AppError('Only recruiters and company admins can update application statuses', 403));
       return;
     }
 
@@ -470,20 +499,14 @@ export const updateApplicationStatus = async (
       return;
     }
 
-    // Verify recruiter owns this job post
+    // Verify recruiter owns this job post or company_admin belongs to the same company
     const job = await JobPost.findById(application.jobPostId).lean();
     if (!job) {
       next(new AppError('Associated job post not found', 404));
       return;
     }
 
-    const recruiterIdStr = String(job.recruiterId || '');
-    const companyIdStr = String(job.companyId || '');
-
-    if (
-      recruiterIdStr !== req.user._id.toString() &&
-      (!req.user.companyId || companyIdStr !== req.user.companyId.toString())
-    ) {
+    if (!(await canAccessJobApplications(req.user, job))) {
       next(new AppError('You are not authorized to manage this application', 403));
       return;
     }

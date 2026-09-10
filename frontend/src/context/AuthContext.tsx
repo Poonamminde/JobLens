@@ -47,7 +47,7 @@ interface AuthContextType {
   isLoading: boolean;
   isRecruiter: boolean;
   isCompanyAdmin: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   register: (
     name: string,
     email: string,
@@ -55,7 +55,7 @@ interface AuthContextType {
     role?: UserRole,
     companyId?: string,
     companyName?: string
-  ) => Promise<void>;
+  ) => Promise<User>;
   updateAccount: (data: { name?: string; companyId?: string; companyName?: string }) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -86,12 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [checkAuth]);
 
   // ─── Actions ───────────────────────────────────────────────────────────────
-  const login = async (email: string, password: string): Promise<void> => {
+  const login = async (email: string, password: string): Promise<User> => {
     const { data } = await axiosInstance.post<{ success: boolean; user: User }>('/auth/login', {
       email,
       password,
     });
     setUser(data.user);
+    return data.user;
   };
 
   const register = async (
@@ -101,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     role: UserRole = 'user',
     companyId?: string,
     companyName?: string
-  ): Promise<void> => {
+  ): Promise<User> => {
     const { data } = await axiosInstance.post<{ success: boolean; user: User }>('/auth/register', {
       name,
       email,
@@ -111,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       companyName,
     });
     setUser(data.user);
+    return data.user;
   };
 
   const updateAccount = async (accountData: { name?: string; companyId?: string; companyName?: string }): Promise<void> => {
@@ -148,14 +150,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isCompanyAdmin: user?.role === 'company_admin',
         login: async (email, password) => {
           try {
-            await login(email, password);
+            return await login(email, password);
           } catch (err) {
             throw new Error(extractMessage(err));
           }
         },
         register: async (name, email, password, role, companyId, companyName) => {
           try {
-            await register(name, email, password, role, companyId, companyName);
+            return await register(name, email, password, role, companyId, companyName);
           } catch (err) {
             throw new Error(extractMessage(err));
           }

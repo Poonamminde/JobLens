@@ -14,7 +14,7 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState(() =>
     new URLSearchParams(window.location.search).get('oauth_error') ?? ''
@@ -27,6 +27,16 @@ export default function LoginPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      if (user.role === 'recruiter' || user.role === 'company_admin') {
+        navigate('/dashboard', { replace: true });
+      } else {
+        navigate('/jobs', { replace: true });
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
+
   const {
     register,
     handleSubmit,
@@ -36,8 +46,12 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginForm) => {
     setServerError('');
     try {
-      await login(data.email, data.password);
-      navigate('/dashboard');
+      const loggedInUser = await login(data.email, data.password);
+      if (loggedInUser.role === 'recruiter' || loggedInUser.role === 'company_admin') {
+        navigate('/dashboard');
+      } else {
+        navigate('/jobs');
+      }
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Login failed');
     }

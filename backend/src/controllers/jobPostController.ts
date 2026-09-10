@@ -5,28 +5,38 @@ import Company from '../models/Company.js';
 import CandidateApplication from '../models/CandidateApplication.js';
 import { AppError } from '../middleware/errorHandler.js';
 
-function getRecruiterUser(req: Request) {
+function getRecruiterOrAdminUser(req: Request) {
   if (!req.user) throw new AppError('Not authorized', 401);
-  if (req.user.role !== 'recruiter') {
-    throw new AppError('Only recruiters can access job posting features', 403);
+  if (req.user.role !== 'recruiter' && req.user.role !== 'company_admin') {
+    throw new AppError('Only recruiters and company admins can access job posting features', 403);
   }
   return req.user;
 }
 
+async function resolveCompanyId(user: NonNullable<Request['user']>) {
+  if (user.companyId) return user.companyId;
+  if (user.role === 'company_admin') {
+    const company = await Company.findOne({ adminId: user._id }).select('_id').lean();
+    return company?._id ?? null;
+  }
+  return null;
+}
+
 // ─── POST /api/job-posts ──────────────────────────────────────────────────────
-// Recruiter creates a new job post for their approved company
+// Recruiter or company admin creates a new job post for their company
 export const createJobPost = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const user = getRecruiterUser(req);
+    const user = getRecruiterOrAdminUser(req);
+    const companyId = await resolveCompanyId(user);
 
-    if (!user.companyId) {
+    if (!companyId) {
       next(
         new AppError(
-          'You must be an approved company recruiter to create job postings. Please wait for company admin approval.',
+          'You must be linked to an approved company to create job postings.',
           403
         )
       );
@@ -75,7 +85,7 @@ export const createJobPost = async (
     }
 
     const job = await JobPost.create({
-      companyId: user.companyId,
+      companyId,
       recruiterId: user._id,
       title: title.trim(),
       description: description.trim(),
@@ -105,16 +115,17 @@ export const createJobPost = async (
 };
 
 // ─── GET /api/job-posts ───────────────────────────────────────────────────────
-// Recruiter views their own job posts (only their own postings from their company)
+// Recruiter views their own job posts; company_admin views all job posts for their company
 export const getCompanyJobPosts = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const user = getRecruiterUser(req);
+    const user = getRecruiterOrAdminUser(req);
+    const companyId = await resolveCompanyId(user);
 
-    if (!user.companyId) {
+    if (!companyId) {
       res.status(200).json({
         success: true,
         count: 0,
@@ -129,10 +140,10 @@ export const getCompanyJobPosts = async (
       search?: string;
     };
 
-    // Recruiter can only see their own job posts
+    // Recruiter sees only job posts created by them; company_admin sees all job posts for the company
     const filter: Record<string, unknown> = {
-      companyId: user.companyId,
-      recruiterId: user._id,
+      companyId,
+      ...(user.role === 'recruiter' ? { recruiterId: user._id } : {}),
     };
 
     if (status && ['active', 'closed', 'draft'].includes(status)) {
@@ -231,11 +242,21 @@ export const getJobPostById = async (
       return;
     }
 
-    // Draft or closed job posts are only visible to the authoring recruiter
-    if (req.user && req.user.role === 'recruiter') {
+    // Draft or closed job posts are only visible to the authoring recruiter or their company_admin
+    if (req.user && (req.user.role === 'recruiter' || req.user.role === 'company_admin')) {
       const recruiterObj = job.recruiterId as unknown as { _id?: unknown };
       const recruiterIdStr = recruiterObj?._id ? String(recruiterObj._id) : String(job.recruiterId || '');
-      if (recruiterIdStr === req.user._id.toString()) {
+      const companyObj = job.companyId as unknown as { _id?: unknown };
+      const jobCompanyIdStr = companyObj?._id ? String(companyObj._id) : String(job.companyId || '');
+      const userCompanyId = await resolveCompanyId(req.user);
+
+      const isOwnerRecruiter =
+        req.user.role === 'recruiter' && recruiterIdStr === req.user._id.toString();
+      const isCompanyAdmin =
+        req.user.role === 'company_admin' &&
+        Boolean(userCompanyId && jobCompanyIdStr === userCompanyId.toString());
+
+      if (isOwnerRecruiter || isCompanyAdmin) {
         res.status(200).json({
           success: true,
           data: job,
@@ -250,15 +271,28 @@ export const getJobPostById = async (
   }
 };
 
+function isAuthorizedToManageJob(
+  user: NonNullable<Request['user']>,
+  companyId: mongoose.Types.ObjectId | null,
+  job: { companyId: mongoose.Types.ObjectId; recruiterId: mongoose.Types.ObjectId }
+) {
+  if (!companyId || job.companyId.toString() !== companyId.toString()) {
+    return false;
+  }
+  if (user.role === 'company_admin') return true;
+  return job.recruiterId.toString() === user._id.toString();
+}
+
 // ─── PUT /api/job-posts/:id ───────────────────────────────────────────────────
-// Recruiter updates a job post for their company
+// Recruiter updates their own job post; company_admin updates any job post for their company
 export const updateJobPost = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const user = getRecruiterUser(req);
+    const user = getRecruiterOrAdminUser(req);
+    const companyId = await resolveCompanyId(user);
     const { id } = req.params;
 
     if (!id || !mongoose.isValidObjectId(id)) {
@@ -272,12 +306,8 @@ export const updateJobPost = async (
       return;
     }
 
-    if (
-      !user.companyId ||
-      job.companyId.toString() !== user.companyId.toString() ||
-      job.recruiterId.toString() !== user._id.toString()
-    ) {
-      next(new AppError('You are only authorized to edit your own job posts', 403));
+    if (!isAuthorizedToManageJob(user, companyId, job)) {
+      next(new AppError('You are not authorized to edit this job post', 403));
       return;
     }
 
@@ -318,14 +348,15 @@ export const updateJobPost = async (
 };
 
 // ─── DELETE /api/job-posts/:id ────────────────────────────────────────────────
-// Recruiter deletes a job post belonging to their company
+// Recruiter deletes their own job post; company_admin deletes any job post for their company
 export const deleteJobPost = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const user = getRecruiterUser(req);
+    const user = getRecruiterOrAdminUser(req);
+    const companyId = await resolveCompanyId(user);
     const { id } = req.params;
 
     if (!id || !mongoose.isValidObjectId(id)) {
@@ -339,12 +370,8 @@ export const deleteJobPost = async (
       return;
     }
 
-    if (
-      !user.companyId ||
-      job.companyId.toString() !== user.companyId.toString() ||
-      job.recruiterId.toString() !== user._id.toString()
-    ) {
-      next(new AppError('You are only authorized to delete your own job posts', 403));
+    if (!isAuthorizedToManageJob(user, companyId, job)) {
+      next(new AppError('You are not authorized to delete this job post', 403));
       return;
     }
 
@@ -510,17 +537,16 @@ export const getPublicJobPostById = async (
 };
 
 // ─── GET /api/job-posts ───────────────────────────────────────────────────────
-// Dispatches to recruiter's own posts or public active posts
+// Recruiters get their own job posts; company_admins get all company job posts; candidates get public active posts
 export const getJobPosts = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
-  // If user is candidate, or if public/explore view is explicitly requested
-  if (req.user?.role !== 'recruiter' || req.query['scope'] === 'public' || req.query['explore'] === 'true') {
-    return getPublicJobPosts(req, res, next);
+  if (req.user?.role === 'recruiter' || req.user?.role === 'company_admin') {
+    return getCompanyJobPosts(req, res, next);
   }
-  return getCompanyJobPosts(req, res, next);
+  return getPublicJobPosts(req, res, next);
 };
 
 

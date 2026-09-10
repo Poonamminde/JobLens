@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { PageContainer, PageHeader } from '../components/common';
 import { TEMPLATE_OPTIONS } from '../components/resume/resumeConstants';
 import { useResumeBuilder } from '../components/resume/useResumeBuilder';
 import { ResumePreview } from '../components/resume/templates/ResumePreview';
@@ -17,25 +17,24 @@ export default function ResumeBuilderPage() {
   const { formData, skillInput, isSaving, isLoading, status } = builder;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_80%_40%_at_50%_-20%,rgba(99,102,241,0.14),transparent_60%),#030712] px-4 py-8 text-slate-100 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        {/* Page header */}
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <div>
-            <Link to="/dashboard" className="text-sm text-indigo-300 hover:text-indigo-200">← Back to dashboard</Link>
-            <h1 className="mt-2 text-3xl font-semibold">Resume Builder</h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-400">Create a polished resume, switch templates instantly, and export it as a PDF.</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-sm text-slate-300">
+    <PageContainer>
+      {/* Page header */}
+      <PageHeader
+        backTo={{ label: 'Back to Explore Jobs', to: '/jobs' }}
+        title="Resume Builder"
+        subtitle="Create a polished resume, switch templates instantly, and export it as a PDF."
+        rightAction={
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2 text-xs text-slate-300">
             <p className="font-medium text-slate-100">Active template</p>
-            <p className="mt-1 text-indigo-300">
+            <p className="mt-0.5 text-indigo-300 font-semibold">
               {TEMPLATE_OPTIONS.find((t) => t.value === formData.selectedTemplate)?.description ?? 'Select a template'}
             </p>
           </div>
-        </div>
+        }
+      />
 
-        {/* Main two-column layout */}
-        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+      {/* Main two-column layout */}
+      <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
           {/* ── Form panel ──────────────────────────────────────────────── */}
           <div className="space-y-6 rounded-3xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-2xl shadow-black/20">
             <TemplateSelectorSection
@@ -112,7 +111,6 @@ export default function ResumeBuilderPage() {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+    </PageContainer>
   );
 }

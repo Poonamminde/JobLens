@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import type { JobApplication, JobFormData } from '../../types/jobApplication';
+import type { JobApplication, JobFormData, ApplicationStatus } from '../../types/jobApplication';
 import { STATUSES, PLATFORMS, EMPLOYMENT_TYPES } from '../../types/jobApplication';
 
 // Schema: no .optional() — every field is required in the inferred type.
@@ -36,18 +36,19 @@ function today() {
 interface Props {
   open: boolean;
   job: JobApplication | null;
+  defaultStatus?: ApplicationStatus;
   onClose: () => void;
   onSave: (data: JobFormData) => Promise<void>;
 }
 
-const labelCls = 'block text-[0.78rem] font-medium text-slate-400 mb-1';
+const labelCls = 'block text-xs font-medium text-slate-400 mb-1';
 const inputCls =
-  'w-full px-3 py-2.5 rounded-xl text-sm text-slate-100 placeholder-slate-600 outline-none transition-all duration-200 border bg-white/[0.04] border-white/[0.08] focus:border-indigo-500/60 focus:bg-white/[0.07] focus:shadow-[0_0_0_3px_rgba(99,102,241,0.12)]';
-const inputErrCls = 'border-red-500/60 shadow-[0_0_0_3px_rgba(248,113,113,0.1)]';
+  'w-full px-3 py-2 rounded-xl text-sm text-slate-100 placeholder:text-slate-500 outline-none transition-all border bg-slate-950/70 border-slate-800 focus:border-indigo-400';
+const inputErrCls = 'border-rose-500/60';
 const selectCls = `${inputCls} appearance-none cursor-pointer`;
-const errCls = 'text-[0.72rem] text-red-400 mt-1';
+const errCls = 'text-xs text-rose-400 mt-1';
 
-export default function JobFormModal({ open, job, onClose, onSave }: Props) {
+export default function JobFormModal({ open, job, defaultStatus, onClose, onSave }: Props) {
   const [skillInput, setSkillInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -60,7 +61,7 @@ export default function JobFormModal({ open, job, onClose, onSave }: Props) {
         jobTitle: '', companyName: '', jobDescription: '', jobLocation: '',
         employmentType: 'Full-time', salaryMin: '', salaryMax: '', currency: 'INR',
         skillsRequired: [], jobUrl: '', platformSource: 'LinkedIn',
-        recruiterEmail: '', applicationDate: today(), status: 'Saved', notes: '',
+        recruiterEmail: '', applicationDate: today(), status: defaultStatus || 'Saved', notes: '',
       },
     });
 
@@ -91,13 +92,13 @@ export default function JobFormModal({ open, job, onClose, onSave }: Props) {
         jobTitle: '', companyName: '', jobDescription: '', jobLocation: '',
         employmentType: 'Full-time', salaryMin: '', salaryMax: '', currency: 'INR',
         skillsRequired: [], jobUrl: '', platformSource: 'LinkedIn',
-        recruiterEmail: '', applicationDate: today(), status: 'Saved', notes: '',
+        recruiterEmail: '', applicationDate: today(), status: defaultStatus || 'Saved', notes: '',
       });
     }
     setServerError('');
     setSkillInput('');
     setTimeout(() => firstRef.current?.focus(), 80);
-  }, [open, job, reset]);
+  }, [open, job, defaultStatus, reset]);
 
   const addSkill = () => {
     const s = skillInput.trim();
@@ -247,9 +248,9 @@ export default function JobFormModal({ open, job, onClose, onSave }: Props) {
             {skills.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {skills.map((sk) => (
-                  <span key={sk} className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-slate-200 bg-white/[0.06] border border-white/[0.08]">
+                  <span key={sk} className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-slate-200 bg-slate-950/80 border border-slate-700">
                     {sk}
-                    <button type="button" onClick={() => removeSkill(sk)} className="text-slate-500 hover:text-red-400 transition-colors ml-0.5">×</button>
+                    <button type="button" onClick={() => removeSkill(sk)} className="text-slate-400 hover:text-rose-400 transition-colors ml-0.5 cursor-pointer">×</button>
                   </span>
                 ))}
               </div>
@@ -330,9 +331,9 @@ export default function JobFormModal({ open, job, onClose, onSave }: Props) {
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-white/[0.07] flex gap-3 shrink-0 bg-[rgba(10,14,22,0.95)]">
+        <div className="px-6 py-4 border-t border-slate-800 flex gap-3 shrink-0 bg-slate-950">
           <button type="button" onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-300 border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.04] transition-all">
+            className="flex-1 py-2 rounded-xl text-sm font-medium text-slate-200 border border-slate-700 bg-slate-950/70 hover:bg-slate-900 hover:border-slate-600 transition-all cursor-pointer">
             Cancel
           </button>
           <button
@@ -340,8 +341,7 @@ export default function JobFormModal({ open, job, onClose, onSave }: Props) {
             form="job-form"
             disabled={saving}
             onClick={handleSubmit(onSubmit)}
-            className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-60 transition-all hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #a78bfa)', boxShadow: '0 4px 20px rgba(99,102,241,0.3)' }}
+            className="flex-1 py-2 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 disabled:opacity-60 transition-all cursor-pointer"
           >
             {saving ? <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin-btn" /> : null}
             {saving ? 'Saving…' : job ? 'Save Changes' : 'Add Application'}

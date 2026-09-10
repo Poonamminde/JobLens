@@ -13,6 +13,7 @@ import {
   type ExperienceLevel,
   type JobPostStatus,
 } from '../../../api/jobPostApi';
+import { Badge, Card } from '../../common';
 import RecruiterJobStats from './RecruiterJobStats';
 import RecruiterJobFilterBar from './RecruiterJobFilterBar';
 import RecruiterJobCard from './RecruiterJobCard';
@@ -21,6 +22,8 @@ import RecruiterJobDeleteModal from './RecruiterJobDeleteModal';
 
 export const RecruiterJobManager: React.FC = () => {
   const { user } = useAuth();
+  const isCompanyAdmin = user?.role === 'company_admin';
+  const hasCompanyAccess = isCompanyAdmin || Boolean(user?.companyId && user?.company);
 
   const [jobs, setJobs] = useState<JobPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +58,10 @@ export const RecruiterJobManager: React.FC = () => {
   const [status, setStatus] = useState<JobPostStatus>('active');
 
   const loadJobs = useCallback(async () => {
+    if (!hasCompanyAccess) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const data = await fetchMyJobPosts();
@@ -62,13 +69,13 @@ export const RecruiterJobManager: React.FC = () => {
     } catch (err) {
       console.error('Failed to load job posts:', err);
       setFeedback({
-        text: err instanceof Error ? err.message : 'Failed to load your job posts',
+        text: err instanceof Error ? err.message : 'Failed to load job posts',
         type: 'error',
       });
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [hasCompanyAccess]);
 
   useEffect(() => {
     void loadJobs();
@@ -241,50 +248,116 @@ export const RecruiterJobManager: React.FC = () => {
     return true;
   });
 
+  if (!hasCompanyAccess) {
+    return (
+      <div className="space-y-4 max-w-xl mx-auto">
+        {user?.pendingRequest?.status === 'rejected' ? (
+          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-start gap-3">
+            <span className="text-base shrink-0">❌</span>
+            <div className="flex-1">
+              <h3 className="text-xs font-bold text-rose-200">Company Join Request Declined</h3>
+              <p className="text-xs text-rose-300/80 mt-0.5 leading-relaxed">
+                The administrator of <strong>{user.pendingRequest.company?.companyName || 'the requested company'}</strong> declined your request to join as recruiter.
+              </p>
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-rose-200 hover:text-white underline underline-offset-2"
+              >
+                Select Another Company in Account Settings →
+              </Link>
+            </div>
+          </div>
+        ) : user?.pendingRequest?.status === 'pending' ? (
+          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex items-start gap-3">
+            <span className="text-base shrink-0">⏳</span>
+            <div className="flex-1">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h3 className="text-xs font-bold text-amber-200">Company Approval Pending</h3>
+                <Badge variant="amber" size="xs">Awaiting Admin Review</Badge>
+              </div>
+              <p className="text-xs text-amber-300/80 mt-1 leading-relaxed">
+                Your request to join <strong>{user.pendingRequest.company?.companyName || 'your selected company'}</strong> as a recruiter has been submitted. The Company Admin must approve your request before you can publish listings.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="p-3.5 rounded-xl bg-slate-800/60 border border-white/[0.08] text-slate-300 flex items-start gap-3">
+            <span className="text-base shrink-0">🏢</span>
+            <div className="flex-1">
+              <h3 className="text-xs font-bold text-slate-200">No Company Linked</h3>
+              <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                You have not selected a company to represent yet.
+              </p>
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-purple-400 hover:text-purple-300 underline underline-offset-2"
+              >
+                Connect with a Company in Account Settings →
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <Card variant="default" className="text-center py-8">
+          <div className="w-10 h-10 mx-auto mb-3 rounded-xl flex items-center justify-center bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <h2 className="text-sm font-bold text-slate-200 mb-1">Company Access Required</h2>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+            Once your company affiliation is approved by the Company Admin, you will be able to publish and manage job postings here.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* Top Header Card */}
       <div
-        className="rounded-3xl p-6 sm:p-8 border border-white/[0.08]"
+        className="rounded-xl p-4 sm:p-5 border border-white/[0.08]"
         style={{
           background: 'linear-gradient(145deg, rgba(168,85,247,0.06), rgba(13,17,23,0.85))',
           backdropFilter: 'blur(20px)',
-          boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
         }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-white/[0.08]">
           <div>
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h2 className="text-xl font-bold text-white tracking-tight">
-                My Job Posts
+              <h2 className="text-lg font-bold text-white tracking-tight">
+                {isCompanyAdmin ? 'Company Job Posts' : 'My Job Posts'}
               </h2>
               {user?.company?.companyName && (
-                <span className="text-[0.68rem] font-bold px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                <span className="text-[0.68rem] font-bold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30">
                   {user.company.companyName}
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-400">
-              Create, publish, and manage your job openings for {user?.company?.companyName || 'your company'}.
+              {isCompanyAdmin
+                ? `View and manage all job openings posted for ${user?.company?.companyName || 'your company'}.`
+                : `Create, publish, and manage your job openings for ${user?.company?.companyName || 'your company'}.`}
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <Link
               to="/recruiter/applications"
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition-all cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition-all cursor-pointer shadow-sm"
               title="Review candidate applications on dedicated page"
             >
-              <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
+              <svg className="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
               </svg>
               <span>All Applications</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-indigo-500 text-white text-[0.65rem] font-extrabold">
+              <span className="px-1.5 py-0.2 rounded-md bg-indigo-500 text-white text-[0.65rem] font-extrabold">
                 {totalApplicantsCount}
               </span>
             </Link>
@@ -293,7 +366,7 @@ export const RecruiterJobManager: React.FC = () => {
               type="button"
               onClick={() => void loadJobs()}
               disabled={loading}
-              className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer disabled:opacity-50"
             >
               <svg
                 className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-400' : ''}`}
@@ -310,9 +383,9 @@ export const RecruiterJobManager: React.FC = () => {
               type="button"
               onClick={handleOpenCreate}
               id="create-job-post-btn"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 transition-all shadow-lg shadow-purple-600/25 cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 transition-all shadow-md shadow-purple-600/25 cursor-pointer"
             >
-              <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
               </svg>
               <span>Post a New Job</span>
@@ -365,7 +438,7 @@ export const RecruiterJobManager: React.FC = () => {
       {loading ? (
         <div className="py-20 text-center text-slate-400 text-xs flex flex-col items-center justify-center gap-3">
           <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
-          <span>Loading your job postings…</span>
+          <span>{isCompanyAdmin ? 'Loading company job postings…' : 'Loading your job postings…'}</span>
         </div>
       ) : filteredJobs.length === 0 ? (
         <div className="py-16 text-center border border-dashed border-white/[0.08] rounded-3xl p-8 bg-white/[0.01]">
@@ -376,7 +449,9 @@ export const RecruiterJobManager: React.FC = () => {
           </div>
           <h3 className="text-base font-bold text-slate-200 mb-1">
             {jobs.length === 0
-              ? 'You Haven’t Posted Any Jobs Yet'
+              ? isCompanyAdmin
+                ? 'No Company Job Posts Yet'
+                : 'You Haven’t Posted Any Jobs Yet'
               : 'No matching job postings found'}
           </h3>
           <p className="text-xs text-slate-400 max-w-md mx-auto mb-5 leading-relaxed">
@@ -400,6 +475,7 @@ export const RecruiterJobManager: React.FC = () => {
             <RecruiterJobCard
               key={job._id}
               job={job}
+              showAuthor={isCompanyAdmin}
               isExpanded={expandedJobId === job._id}
               onToggleExpand={(id) => setExpandedJobId((prev) => (prev === id ? null : id))}
               onToggleStatus={handleToggleStatus}

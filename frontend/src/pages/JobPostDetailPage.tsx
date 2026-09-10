@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useSearchParams, Link, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { useAuth } from '../hooks/useAuth';
 import {
   fetchExploreJobPostById,
@@ -44,6 +43,13 @@ export default function JobPostDetailPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const isHiringTeam = user?.role === 'recruiter' || user?.role === 'company_admin';
+  const backLabel =
+    user?.role === 'company_admin'
+      ? 'Back to Company Job Posts'
+      : user?.role === 'recruiter'
+      ? 'Back to My Job Posts'
+      : 'Back to Explore Jobs';
 
   const [job, setJob] = useState<JobPost | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +89,7 @@ export default function JobPostDetailPage() {
 
   const loadApplicationStatus = useCallback(
     async (jobId: string) => {
-      if (user?.role === 'recruiter') {
+      if (isHiringTeam) {
         setHasApplied(false);
         setApplication(null);
         return;
@@ -102,7 +108,7 @@ export default function JobPostDetailPage() {
         setCheckingApp(false);
       }
     },
-    [user?.role]
+    [isHiringTeam]
   );
 
   useEffect(() => {
@@ -136,11 +142,11 @@ export default function JobPostDetailPage() {
     if (searchParams.get('apply') === 'true' && !isApplied && !loading && job) {
       if (!isAuthenticated) {
         navigate(`/login?redirect=/jobs/${job._id}`);
-      } else if (user?.role !== 'recruiter') {
+      } else if (!isHiringTeam) {
         setIsApplyModalOpen(true);
       }
     }
-  }, [searchParams, isApplied, loading, job, isAuthenticated, user?.role, navigate]);
+  }, [searchParams, isApplied, loading, job, isAuthenticated, isHiringTeam, navigate]);
 
   const handleCopyLink = async () => {
     try {
@@ -237,31 +243,24 @@ export default function JobPostDetailPage() {
         />
       </div>
 
-      {/* Reusable Navbar */}
-      <Navbar
-        breadcrumbs={[
-          { label: 'Job Posts', href: '/jobs' },
-          ...(job ? [{ label: job.title }] : []),
-        ]}
-      >
+      {/* Main Content Area */}
+      <main className="max-w-[1040px] mx-auto px-4 sm:px-6 py-4 sm:py-5 relative z-10 space-y-3.5">
+        {/* Navigation Breadcrumb / Back Link */}
         <Link
           to="/jobs"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-indigo-500/30 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors group mb-1"
         >
-          <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L4.414 9H17a1 1 0 110 2H4.414l5.293 5.293a1 1 0 010 1.414z" clipRule="evenodd" />
+          <svg className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
           </svg>
-          <span>All Jobs</span>
+          <span>{backLabel}</span>
         </Link>
-      </Navbar>
 
-      {/* Main Content Area */}
-      <main className="max-w-[1160px] mx-auto px-6 py-8 relative z-10 space-y-6">
         {/* Success Feedback Banner */}
         {applyFeedback && (
-          <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs font-semibold flex items-center justify-between gap-3 shadow-lg shadow-emerald-500/10 animate-fadeIn">
-            <div className="flex items-center gap-2.5">
-              <svg className="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+          <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs font-semibold flex items-center justify-between gap-3 shadow-md shadow-emerald-500/10 animate-fadeIn">
+            <div className="flex items-center gap-2">
+              <svg className="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
               <span>{applyFeedback}</span>
@@ -278,46 +277,46 @@ export default function JobPostDetailPage() {
 
         {loading ? (
           /* Loading Skeleton */
-          <div className="space-y-6 animate-pulse">
-            <div className="rounded-3xl p-8 border border-white/[0.08] bg-slate-900/50 space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-white/[0.08]" />
-                <div className="space-y-3 flex-1">
-                  <div className="w-32 h-4 bg-white/[0.06] rounded-md" />
-                  <div className="w-2/3 h-7 bg-white/[0.08] rounded-md" />
-                  <div className="flex gap-2">
-                    <div className="w-24 h-6 bg-white/[0.06] rounded-xl" />
-                    <div className="w-28 h-6 bg-white/[0.06] rounded-xl" />
-                    <div className="w-32 h-6 bg-white/[0.06] rounded-xl" />
+          <div className="space-y-3.5 animate-pulse">
+            <div className="rounded-xl p-4 sm:p-5 border border-white/[0.08] bg-slate-900/50 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-lg bg-white/[0.08] shrink-0" />
+                <div className="space-y-2 flex-1">
+                  <div className="w-24 h-3 bg-white/[0.06] rounded" />
+                  <div className="w-1/2 h-5 bg-white/[0.08] rounded" />
+                  <div className="flex gap-1.5">
+                    <div className="w-16 h-4 bg-white/[0.06] rounded-md" />
+                    <div className="w-20 h-4 bg-white/[0.06] rounded-md" />
+                    <div className="w-24 h-4 bg-white/[0.06] rounded-md" />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-6">
-                <div className="rounded-3xl p-8 border border-white/[0.08] bg-slate-900/50 h-80" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+              <div className="lg:col-span-2 space-y-3.5">
+                <div className="rounded-xl p-5 border border-white/[0.08] bg-slate-900/50 h-64" />
               </div>
-              <div className="space-y-6">
-                <div className="rounded-3xl p-6 border border-white/[0.08] bg-slate-900/50 h-64" />
+              <div className="space-y-3.5">
+                <div className="rounded-xl p-4 border border-white/[0.08] bg-slate-900/50 h-56" />
               </div>
             </div>
           </div>
         ) : error || !job ? (
           /* Error State */
-          <div className="rounded-3xl p-12 text-center border border-dashed border-white/[0.1] bg-slate-900/40 space-y-4 max-w-lg mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center mx-auto">
-              <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <div className="rounded-xl p-8 text-center border border-dashed border-white/[0.1] bg-slate-900/40 space-y-3 max-w-md mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center mx-auto">
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
-            <h2 className="text-xl font-bold text-white">Job Post Unavailable</h2>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <h2 className="text-xs font-bold text-white">Job Post Unavailable</h2>
+            <p className="text-xs text-slate-400 leading-relaxed">
               {error || 'This job opening could not be found or may have been closed by the recruiter.'}
             </p>
             <Link
               to="/jobs"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all cursor-pointer shadow-md"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all cursor-pointer shadow-sm"
             >
               <span>Back to Job Openings</span>
             </Link>
@@ -326,18 +325,11 @@ export default function JobPostDetailPage() {
           /* Job Details Content */
           <>
             {/* Top Hero Banner */}
-            <div
-              className="rounded-3xl p-6 sm:p-8 border border-white/[0.08]"
-              style={{
-                background: 'linear-gradient(145deg, rgba(99,102,241,0.06), rgba(13,17,23,0.88))',
-                backdropFilter: 'blur(20px)',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.4)',
-              }}
-            >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-                <div className="flex items-start gap-5 flex-1 min-w-0">
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-2xl shadow-black/20">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                <div className="flex items-start gap-3.5 flex-1 min-w-0">
                   {/* Company Logo / Avatar */}
-                  <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-blue-500/20 border border-white/[0.12] text-indigo-200 flex items-center justify-center font-extrabold text-xl sm:text-2xl shrink-0 overflow-hidden shadow-lg">
+                  <div className="w-11 h-11 rounded-xl border border-slate-800 bg-slate-950/80 text-indigo-300 flex items-center justify-center font-bold text-sm sm:text-base shrink-0 overflow-hidden shadow-sm mt-0.5">
                     {companyLogo ? (
                       <img
                         src={companyLogo}
@@ -352,52 +344,52 @@ export default function JobPostDetailPage() {
                     )}
                   </div>
 
-                  <div className="space-y-2.5 flex-1 min-w-0">
+                  <div className="space-y-1.5 flex-1 min-w-0">
                     {/* Company */}
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="text-sm font-bold text-slate-200">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-semibold text-slate-300">
                         {companyName}
                       </span>
 
                       {companyIndustry && (
-                        <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] text-slate-400 border border-white/[0.08]">
+                        <span className="text-[0.62rem] font-medium px-2 py-0.5 rounded bg-white/[0.04] text-slate-400 border border-white/[0.06]">
                           {companyIndustry}
                         </span>
                       )}
                     </div>
 
                     {/* Job Title */}
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug">
                       {job.title}
                     </h1>
 
                     {/* Metadata Badges */}
-                    <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                    <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[0.7rem]">
                       {isApplied && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm animate-pulse">
-                          <svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm animate-pulse">
+                          <svg className="w-3 h-3 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414 0z" clipRule="evenodd" />
                           </svg>
                           <span>Applied</span>
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
                         💼 {job.workplaceType}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-slate-300">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium bg-white/[0.04] border border-white/[0.06] text-slate-300">
                         📍 {job.location}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-slate-300">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium bg-white/[0.04] border border-white/[0.06] text-slate-300">
                         ⏱ {job.employmentType}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-slate-300">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium bg-white/[0.04] border border-white/[0.06] text-slate-300">
                         🎯 {job.experienceLevel}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
                         💰 {salaryText}
                       </span>
                       {job.openings > 1 && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-purple-500/10 border border-purple-500/20 text-purple-300">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium bg-purple-500/10 border border-purple-500/20 text-purple-300">
                           👥 {job.openings} Openings
                         </span>
                       )}
@@ -406,17 +398,17 @@ export default function JobPostDetailPage() {
                 </div>
 
                 {/* Right Action: Apply Now, Share & Website */}
-                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-3 shrink-0 pt-4 sm:pt-0 border-t sm:border-t-0 border-white/[0.08]">
+                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-white/[0.06]">
                   {postedDate && (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-[0.68rem] text-slate-400">
                       Posted: <strong>{postedDate}</strong>
                     </span>
                   )}
 
                   {/* Apply Action in Hero */}
-                  {user?.role !== 'recruiter' && (
+                  {!isHiringTeam && (
                     isApplied ? (
-                      <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 shadow-md">
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30">
                         <svg className="w-4 h-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
@@ -426,7 +418,7 @@ export default function JobPostDetailPage() {
                       <button
                         type="button"
                         onClick={handleApplyClick}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 transition-all cursor-pointer transform hover:-translate-y-0.5 active:scale-95"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/20 transition-all cursor-pointer transform hover:-translate-y-0.5 active:scale-95"
                       >
                         <span>Apply Now</span>
                         <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
@@ -440,7 +432,7 @@ export default function JobPostDetailPage() {
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-indigo-500/30 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-950/70 text-xs font-medium text-slate-200 hover:bg-slate-900 hover:border-slate-600 transition-all cursor-pointer"
                       title="Copy Job Link"
                     >
                       <svg className="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
@@ -454,7 +446,7 @@ export default function JobPostDetailPage() {
                         href={companyWebsite.startsWith('http') ? companyWebsite : `https://${companyWebsite}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-xs font-semibold text-indigo-300 hover:text-white transition-all"
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-900/60 bg-indigo-950/60 text-xs font-medium text-indigo-300 hover:bg-indigo-900/60 hover:text-white transition-all"
                       >
                         <span>Website</span>
                         <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
@@ -469,56 +461,37 @@ export default function JobPostDetailPage() {
             </div>
 
             {/* Main Content Grid: 2 Columns */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
               {/* Left Column (2 cols): Overview, Description, Skills, Call to Action */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="lg:col-span-2 space-y-3.5">
                 {/* Job Description Card */}
-                <div
-                  className="rounded-3xl p-6 sm:p-8 border border-white/[0.08] space-y-4"
-                  style={{
-                    background: 'rgba(13,17,23,0.85)',
-                    backdropFilter: 'blur(16px)',
-                  }}
-                >
-                  <div className="flex items-center gap-2 pb-3 border-b border-white/[0.06]">
-                    <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                    </svg>
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
+                <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-xl shadow-black/10 space-y-3">
+                  <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+                    <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400">
                       Role Overview & Responsibilities
                     </h2>
                   </div>
 
-                  <div className="text-sm sm:text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-normal">
+                  <div className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap font-normal">
                     {job.description}
                   </div>
                 </div>
 
                 {/* Required Skills Card */}
                 {job.skills && job.skills.length > 0 && (
-                  <div
-                    className="rounded-3xl p-6 sm:p-8 border border-white/[0.08] space-y-4"
-                    style={{
-                      background: 'rgba(13,17,23,0.85)',
-                      backdropFilter: 'blur(16px)',
-                    }}
-                  >
-                    <div className="flex items-center gap-2 pb-3 border-b border-white/[0.06]">
-                      <svg className="w-4 h-4 text-purple-400" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.98 2.98 0 0113 13a2.99 2.99 0 01-.879 2.121z" clipRule="evenodd" />
-                      </svg>
-                      <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
+                  <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-xl shadow-black/10 space-y-3">
+                    <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+                      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400">
                         Target Skills & Technologies
                       </h2>
                     </div>
 
-                    <div className="flex items-center gap-2.5 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap">
                       {job.skills.map((skill, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-500/10 text-purple-300 border border-purple-500/25 text-xs font-semibold"
+                          className="rounded-full border border-slate-700 bg-slate-950/80 px-3 py-1 text-xs text-slate-200"
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
                           {skill}
                         </span>
                       ))}
@@ -527,16 +500,16 @@ export default function JobPostDetailPage() {
                 )}
 
                 {/* Bottom Call to Action Card */}
-                {user?.role !== 'recruiter' && (
+                {!isHiringTeam && (
                   <div
-                    className={`rounded-3xl p-6 sm:p-8 border ${
+                    className={`rounded-2xl border p-5 shadow-xl shadow-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                       isApplied
                         ? 'border-emerald-500/30 bg-emerald-950/20'
-                        : 'border-indigo-500/30 bg-indigo-950/20'
-                    } flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+                        : 'border-slate-800/80 bg-slate-900/70'
+                    }`}
                   >
                     <div>
-                      <h3 className="text-base font-bold text-white mb-1">
+                      <h3 className="text-sm font-semibold text-white mb-0.5">
                         {isApplied ? '✓ Application Active' : `Ready to Join ${companyName}?`}
                       </h3>
                       <p className="text-xs text-slate-300 leading-relaxed max-w-md">
@@ -554,7 +527,7 @@ export default function JobPostDetailPage() {
                       {isApplied ? (
                         <Link
                           to="/tracker"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all cursor-pointer"
                         >
                           <span>Open in Job Tracker</span>
                           <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -565,7 +538,7 @@ export default function JobPostDetailPage() {
                         <button
                           type="button"
                           onClick={handleApplyClick}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all cursor-pointer shadow-lg shadow-indigo-600/30"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-all cursor-pointer shadow-md shadow-indigo-600/20"
                         >
                           <span>Apply for this Position</span>
                         </button>
@@ -576,14 +549,14 @@ export default function JobPostDetailPage() {
               </div>
 
               {/* Right Column (1 col): Application Action/Status, Position Summary & Company Info */}
-              <div className="space-y-6">
+              <div className="space-y-3.5">
                 {/* Application Status / Action Card for Candidates */}
-                {user?.role !== 'recruiter' && (
+                {!isHiringTeam && (
                   <div
-                    className={`rounded-3xl p-6 border transition-all ${
+                    className={`rounded-2xl border p-5 shadow-xl shadow-black/10 transition-all ${
                       isApplied
-                        ? 'border-emerald-500/35 bg-slate-900/90 shadow-lg shadow-emerald-500/5'
-                        : 'border-indigo-500/30 bg-gradient-to-br from-indigo-950/40 via-slate-900/80 to-purple-950/30 shadow-lg shadow-indigo-500/5'
+                        ? 'border-emerald-500/35 bg-slate-900/90'
+                        : 'border-slate-800/80 bg-slate-900/70'
                     }`}
                   >
                     {checkingApp && !isApplied ? (
@@ -634,7 +607,7 @@ export default function JobPostDetailPage() {
                         <div className="flex flex-col gap-2">
                           <Link
                             to="/tracker"
-                            className="block text-center w-full py-2.5 rounded-xl text-xs font-bold text-emerald-300 hover:text-white bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all cursor-pointer shadow-sm"
+                            className="block text-center w-full py-2 rounded-lg text-xs font-bold text-emerald-300 hover:text-white bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all cursor-pointer shadow-sm"
                           >
                             View in Application Tracker →
                           </Link>
@@ -652,7 +625,7 @@ export default function JobPostDetailPage() {
                     ) : (
                       <div className="space-y-3.5">
                         <div className="space-y-1">
-                          <h3 className="text-base font-bold text-white">
+                          <h3 className="text-xs font-bold text-white">
                             Ready to Apply?
                           </h3>
                           <p className="text-xs text-slate-300 leading-relaxed">
@@ -663,7 +636,7 @@ export default function JobPostDetailPage() {
                         <button
                           type="button"
                           onClick={handleApplyClick}
-                          className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-md shadow-indigo-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                          className="w-full py-2 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-md shadow-indigo-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
                         >
                           <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
@@ -675,55 +648,51 @@ export default function JobPostDetailPage() {
                   </div>
                 )}
 
-                {/* Recruiter Notice Card if recruiter is viewing */}
-                {user?.role === 'recruiter' && (
+                {/* Recruiter / Company Admin Notice Card */}
+                {isHiringTeam && (
                   <div className="rounded-3xl p-5 border border-purple-500/30 bg-purple-950/20 text-xs text-purple-200">
-                    <p className="font-bold mb-1">Recruiter Preview Mode</p>
+                    <p className="font-bold mb-1">
+                      {user?.role === 'company_admin' ? 'Company Admin Preview Mode' : 'Recruiter Preview Mode'}
+                    </p>
                     <p className="text-slate-400">
-                      You are logged in with a recruiter account. Candidates see an interactive application form here.
+                      You are logged in with a {user?.role === 'company_admin' ? 'company admin' : 'recruiter'} account. Candidates see an interactive application form here.
                     </p>
                   </div>
                 )}
 
                 {/* Role Highlights Summary Card */}
-                <div
-                  className="rounded-3xl p-6 border border-white/[0.08] space-y-4"
-                  style={{
-                    background: 'rgba(13,17,23,0.85)',
-                    backdropFilter: 'blur(16px)',
-                  }}
-                >
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-xl shadow-black/10 space-y-3">
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400">
                     Position Summary
                   </h3>
 
-                  <div className="space-y-3.5 text-xs">
-                    <div className="flex items-center justify-between py-2 border-b border-white/[0.05]">
+                  <div className="space-y-2 text-xs">
+                    <div className="flex items-center justify-between py-1.5 border-b border-slate-800">
                       <span className="text-slate-400">Workplace Type</span>
                       <span className="font-semibold text-white">{job.workplaceType}</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-white/[0.05]">
+                    <div className="flex items-center justify-between py-1.5 border-b border-slate-800">
                       <span className="text-slate-400">Location</span>
                       <span className="font-semibold text-white">{job.location}</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-white/[0.05]">
+                    <div className="flex items-center justify-between py-1.5 border-b border-slate-800">
                       <span className="text-slate-400">Employment Type</span>
                       <span className="font-semibold text-white">{job.employmentType}</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-white/[0.05]">
+                    <div className="flex items-center justify-between py-1.5 border-b border-slate-800">
                       <span className="text-slate-400">Experience Level</span>
                       <span className="font-semibold text-white">{job.experienceLevel}</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-white/[0.05]">
+                    <div className="flex items-center justify-between py-1.5 border-b border-slate-800">
                       <span className="text-slate-400">Openings</span>
                       <span className="font-semibold text-white">{job.openings}</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-white/[0.05]">
+                    <div className="flex items-center justify-between py-1.5 border-b border-slate-800">
                       <span className="text-slate-400">Salary</span>
                       <span className="font-bold text-emerald-400">{salaryText}</span>
                     </div>
@@ -739,19 +708,13 @@ export default function JobPostDetailPage() {
 
                 {/* Company Info Card */}
                 {company && (
-                  <div
-                    className="rounded-3xl p-6 border border-white/[0.08] space-y-4"
-                    style={{
-                      background: 'rgba(13,17,23,0.85)',
-                      backdropFilter: 'blur(16px)',
-                    }}
-                  >
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-xl shadow-black/10 space-y-3">
+                    <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400">
                       About the Company
                     </h3>
 
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white/[0.06] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                      <div className="w-9 h-9 rounded-xl border border-slate-800 bg-slate-950/80 text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {companyLogo ? (
                           <img
                             src={companyLogo}
@@ -766,7 +729,7 @@ export default function JobPostDetailPage() {
                         )}
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-white">{companyName}</h4>
+                        <h4 className="text-xs font-bold text-white">{companyName}</h4>
                         {companyIndustry && (
                           <span className="text-xs text-slate-400">{companyIndustry}</span>
                         )}
@@ -791,7 +754,7 @@ export default function JobPostDetailPage() {
                         href={companyWebsite.startsWith('http') ? companyWebsite : `https://${companyWebsite}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold text-indigo-300 hover:text-white bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition-all cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 w-full py-2 rounded-xl text-xs font-medium text-indigo-300 hover:text-white border border-indigo-900/60 bg-indigo-950/60 hover:bg-indigo-900/60 transition-all cursor-pointer"
                       >
                         <span>Visit Company Website</span>
                         <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">

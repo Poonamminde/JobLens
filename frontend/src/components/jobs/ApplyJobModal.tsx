@@ -88,22 +88,22 @@ export const ApplyJobModal: React.FC<ApplyJobModalProps> = ({
 
       {/* Modal Dialog */}
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-white/[0.1] bg-slate-950/95 shadow-2xl overflow-hidden flex flex-col my-auto z-10 animate-scaleUp"
+        className="relative w-full max-w-md rounded-2xl border border-white/[0.1] bg-slate-950/95 shadow-2xl overflow-hidden flex flex-col my-auto z-10 animate-scaleUp"
         style={{
           boxShadow: '0 25px 60px -15px rgba(0,0,0,0.8), 0 0 50px rgba(99, 102, 241, 0.15)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="p-6 border-b border-white/[0.08] bg-slate-900/60 backdrop-blur-md flex items-start justify-between gap-4">
+        <div className="p-4 sm:p-4.5 border-b border-white/[0.08] bg-slate-900/60 backdrop-blur-md flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
               </svg>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white tracking-tight">
+              <h2 className="text-base font-bold text-white tracking-tight">
                 Apply for Position
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -122,7 +122,7 @@ export const ApplyJobModal: React.FC<ApplyJobModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-4.5 space-y-3.5">
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium">
               {error}
@@ -130,7 +130,7 @@ export const ApplyJobModal: React.FC<ApplyJobModalProps> = ({
           )}
 
           {/* Job Info Summary Box */}
-          <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/[0.06] space-y-2">
+          <div className="p-3 rounded-xl bg-slate-900/80 border border-white/[0.06] space-y-2">
             <h3 className="text-sm font-bold text-white tracking-tight">
               {job.title}
             </h3>
@@ -146,7 +146,7 @@ export const ApplyJobModal: React.FC<ApplyJobModalProps> = ({
           </div>
 
           {/* Candidate Profile Details */}
-          <div className="p-4 rounded-2xl bg-indigo-950/20 border border-indigo-500/20 space-y-2">
+          <div className="p-3 rounded-xl bg-indigo-950/20 border border-indigo-500/20 space-y-2">
             <span className="text-[0.68rem] font-bold uppercase tracking-wider text-indigo-300">
               Applying As
             </span>
@@ -171,14 +171,14 @@ export const ApplyJobModal: React.FC<ApplyJobModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all cursor-pointer disabled:opacity-50"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition-all shadow-lg shadow-indigo-600/30 cursor-pointer disabled:opacity-50 flex items-center gap-2 active:scale-95"
+              className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition-all shadow-md shadow-indigo-600/30 cursor-pointer disabled:opacity-50 flex items-center gap-2 active:scale-95"
             >
               {submitting ? (
                 <>

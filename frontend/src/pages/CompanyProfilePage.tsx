@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
   fetchMyCompanyProfile,
@@ -48,8 +48,7 @@ const SUGGESTED_BENEFITS = [
 const SOCIAL_PLATFORMS = ['LinkedIn', 'Twitter / X', 'GitHub', 'Website', 'Facebook', 'Instagram', 'YouTube', 'Other'];
 
 export default function CompanyProfilePage() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
   // Loading & submit state
   const [loading, setLoading] = useState(true);
@@ -197,71 +196,26 @@ export default function CompanyProfilePage() {
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-      {/* ─── Top Navbar ──────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#030712]/80 backdrop-blur-md px-6 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link to="/dashboard" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 p-[1.5px] transition-transform group-hover:scale-105">
-              <div className="w-full h-full bg-[#030712] rounded-[10px] flex items-center justify-center">
-                <svg className="w-4 h-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
-                </svg>
-              </div>
-            </div>
-            <span className="font-bold text-lg tracking-tight brand-gradient-text">JobLens</span>
-          </Link>
-          <span className="text-[0.68rem] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-            Company Admin
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            to="/dashboard"
-            className="text-xs font-semibold text-slate-400 hover:text-slate-200 px-3 py-1.5 rounded-lg hover:bg-white/[0.04] transition-colors"
-          >
-            Dashboard
-          </Link>
-          <Link
-            to="/profile"
-            className="text-xs font-semibold text-slate-400 hover:text-slate-200 px-3 py-1.5 rounded-lg hover:bg-white/[0.04] transition-colors"
-          >
-            Account Settings
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="text-xs font-semibold text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-lg hover:bg-rose-500/10 transition-colors cursor-pointer"
-          >
-            Sign Out
-          </button>
-        </div>
-      </header>
-
       {/* ─── Hero / Header Banner ────────────────────────────────────────────── */}
-      <div className="relative border-b border-white/[0.08] overflow-hidden bg-gradient-to-b from-emerald-950/20 via-[#030712] to-[#030712] px-6 pt-10 pb-8">
+      <div className="relative border-b border-white/[0.08] overflow-hidden bg-gradient-to-b from-emerald-950/20 via-[#030712] to-[#030712] px-4 sm:px-6 pt-5 pb-4">
         <div className="max-w-5xl mx-auto">
           {/* Status Message */}
           {statusMessage && (
             <div
-              className={`mb-6 p-4 rounded-2xl flex items-center gap-3 text-sm border animate-fadeIn ${
+              className={`mb-4 p-3 rounded-xl flex items-center gap-2.5 text-xs border animate-fadeIn ${
                 statusMessage.type === 'success'
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                   : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
               }`}
             >
               {statusMessage.type === 'success' ? (
-                <svg className="w-5 h-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
               ) : (
-                <svg className="w-5 h-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                 </svg>
               )}
@@ -269,11 +223,11 @@ export default function CompanyProfilePage() {
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="flex items-center gap-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
               {/* Logo / Initials Badge */}
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-indigo-600 p-[2px] shadow-xl shadow-emerald-500/10 shrink-0">
-                <div className="w-full h-full bg-[#0a0f1d] rounded-[14px] flex items-center justify-center overflow-hidden">
+              <div className="w-14 h-14 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-indigo-600 p-[2px] shadow-lg shadow-emerald-500/10 shrink-0">
+                <div className="w-full h-full bg-[#0a0f1d] rounded-[10px] flex items-center justify-center overflow-hidden">
                   {logoUrl ? (
                     <img
                       src={logoUrl}
@@ -284,7 +238,7 @@ export default function CompanyProfilePage() {
                       }}
                     />
                   ) : (
-                    <span className="text-2xl font-extrabold text-emerald-400">
+                    <span className="text-xl font-bold text-emerald-400">
                       {(companyName || 'C').charAt(0).toUpperCase()}
                     </span>
                   )}
@@ -292,8 +246,8 @@ export default function CompanyProfilePage() {
               </div>
 
               <div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                     {companyName || 'Your Company Name'}
                   </h1>
                   {website && (
@@ -301,7 +255,7 @@ export default function CompanyProfilePage() {
                       href={website.startsWith('http') ? website : `https://${website}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.68rem] font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-colors"
                     >
                       <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clipRule="evenodd" />
@@ -326,9 +280,9 @@ export default function CompanyProfilePage() {
                 onClick={handleSubmit}
                 disabled={saving || loading}
                 id="save-company-profile-top-btn"
-                className="px-6 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 transition-all shadow-lg shadow-emerald-500/25 disabled:opacity-50 cursor-pointer self-start sm:self-auto shrink-0"
+                className="px-3.5 py-1.5 rounded-lg font-semibold text-xs text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 transition-all shadow-sm shadow-emerald-500/25 disabled:opacity-50 cursor-pointer self-start sm:self-auto shrink-0"
               >
-                {saving ? 'Saving Profile...' : 'Save Profile Changes'}
+                {saving ? 'Saving...' : 'Save Profile'}
               </button>
             )}
           </div>
@@ -337,17 +291,17 @@ export default function CompanyProfilePage() {
 
       {/* ─── Top Tabs ───────────────────────────────────────────────────────── */}
       <div className="border-b border-white/[0.08] bg-[#030712]/50">
-        <div className="max-w-5xl mx-auto px-6 flex gap-2 pt-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-2 pt-2">
           <button
             type="button"
             onClick={() => setAdminTab('profile')}
-            className={`px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border-b-2 ${
+            className={`px-3 py-2 rounded-t-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border-b-2 ${
               adminTab === 'profile'
                 ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10'
                 : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
             }`}
           >
-            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
             </svg>
             <span>Company Profile Details</span>
@@ -356,13 +310,13 @@ export default function CompanyProfilePage() {
           <button
             type="button"
             onClick={() => setAdminTab('recruiter_requests')}
-            className={`px-4 py-2.5 rounded-t-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border-b-2 ${
+            className={`px-3 py-2 rounded-t-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border-b-2 ${
               adminTab === 'recruiter_requests'
                 ? 'border-purple-500 text-purple-300 bg-purple-500/10'
                 : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
             }`}
           >
-            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
             </svg>
             <span>Recruiter Approval Requests</span>
@@ -371,7 +325,7 @@ export default function CompanyProfilePage() {
       </div>
 
       {/* ─── Main Content / Form ────────────────────────────────────────────── */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-6 py-8">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-5">
         {adminTab === 'recruiter_requests' ? (
           <RecruiterRequestsManager />
         ) : loading ? (

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
   fetchUserProfile,
@@ -119,8 +119,7 @@ function PlatformIcon({ platform }: { platform: string }) {
 }
 
 export default function ProfilePage() {
-  const { user, updateAccount, changePassword, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user, updateAccount, changePassword } = useAuth();
 
   const isCompanyAdmin = user?.role === 'company_admin';
   const isRecruiter = user?.role === 'recruiter';
@@ -213,10 +212,7 @@ export default function ProfilePage() {
     }
   }, [user]);
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
+
 
   const initials = user?.name
     ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
@@ -398,91 +394,22 @@ export default function ProfilePage() {
         }}
       />
 
-      {/* Top Navbar */}
-      <nav
-        className="sticky top-0 z-50 flex items-center justify-between px-6 py-4"
-        style={{
-          background: 'rgba(3,7,18,0.85)',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <Link to="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="w-7 h-7 shrink-0 logo-glow">
-              <svg viewBox="0 0 40 40" fill="none">
-                <circle cx="20" cy="20" r="18" stroke="url(#pg)" strokeWidth="2.5" />
-                <path d="M13 20 L18 25 L27 15" stroke="url(#pg)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                <defs>
-                  <linearGradient id="pg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                    <stop stopColor={isRecruiter ? '#a855f7' : '#818cf8'} />
-                    <stop offset="1" stopColor={isRecruiter ? '#6366f1' : '#38bdf8'} />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </div>
-            <span className="text-[1.15rem] font-bold tracking-tight brand-gradient-text">JobLens</span>
-          </Link>
 
-          <span
-            className="text-[0.68rem] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
-            style={{
-              background: isCompanyAdmin
-                ? 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(20,184,166,0.25))'
-                : isRecruiter
-                ? 'linear-gradient(135deg, rgba(168,85,247,0.25), rgba(99,102,241,0.25))'
-                : 'linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.2))',
-              border: isCompanyAdmin
-                ? '1px solid rgba(16,185,129,0.4)'
-                : isRecruiter
-                ? '1px solid rgba(168,85,247,0.4)'
-                : '1px solid rgba(129,140,248,0.3)',
-              color: isCompanyAdmin ? '#34d399' : isRecruiter ? '#c084fc' : '#38bdf8',
-            }}
-          >
-            {isCompanyAdmin ? 'Company Admin' : isRecruiter ? 'Recruiter Account' : 'Candidate Profile'}
-          </span>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            to="/dashboard"
-            id="back-to-dashboard-btn"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Back to Dashboard
-          </Link>
-          <button
-            onClick={handleLogout}
-            id="profile-logout-btn"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-red-400 bg-white/[0.03] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/30 transition-all cursor-pointer"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            Sign Out
-          </button>
-        </div>
-      </nav>
-
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
         {/* Profile Card Header */}
         <div
-          className="rounded-3xl p-6 sm:p-8 mb-6 relative overflow-hidden"
+          className="rounded-xl p-4 sm:p-5 mb-4 relative overflow-hidden"
           style={{
             background: 'rgba(15,23,42,0.65)',
             border: '1px solid rgba(255,255,255,0.08)',
             backdropFilter: 'blur(20px)',
           }}
         >
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
             {/* Avatar Circle */}
             <div
-              className="w-20 h-20 rounded-2xl flex items-center justify-center font-bold text-2xl shadow-xl shrink-0"
+              className="w-14 h-14 rounded-xl flex items-center justify-center font-bold text-xl shadow-lg shrink-0"
               style={{
                 background: isCompanyAdmin
                   ? 'linear-gradient(135deg, #10b981, #14b8a6)'
